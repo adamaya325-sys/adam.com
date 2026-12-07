@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fantastic Studio — Real-POV Hybrid V2 (Twin & 3-Stage Bloom)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    select, option {
+      background-color: #111827 !important;
+      color: #f8fafc !important;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      backdrop-filter: blur(12px);
+    }
+    .prompt-box {
+      background: #060911;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/90 bg-slate-950/90 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">
+          🌿
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="brand-title" class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent"></h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Real-POV Hybrid V2
+            </span>
+          </div>
+          <p id="brand-subtitle" class="text-xs text-slate-400"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-800">
+          <button id="btn-lang-id" onclick="setLanguage('id')" class="px-3 py-1 rounded-md text-xs font-bold transition">🇮🇩 ID</button>
+          <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1 rounded-md text-xs font-bold transition">🇬🇧 EN</button>
+        </div>
+        <button onclick="generatePrompts(true)" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-bold text-white shadow-md shadow-emerald-950/50 transition flex items-center gap-1.5">
+          <span>🎲</span>
+          <span id="lbl-reroll">Acak Ide Baru</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Controls -->
+    <aside class="lg:col-span-5 space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 id="lbl-config-title" class="text-sm font-bold text-emerald-300 uppercase tracking-wider">⚙️ Pengaturan Real-POV Hybrid</h2>
+          <span class="text-[11px] text-slate-400">9:16 Vertikal • Last-Frame Flow</span>
+        </div>
+
+        <!-- 0. Sumber Frame Awal -->
+        <div>
+          <label id="lbl-source" for="select-source" class="block text-xs font-semibold text-slate-300 mb-1.5">0. Sumber Frame Awal Scene 1</label>
+          <select id="select-source" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="real">🎥 Dari Rekaman Asli (Last Frame Google Flow)</option>
+            <option value="ai">🤖 Full AI: Buat Frame Awal dari Prompt Gambar</option>
+          </select>
+          <div id="wrap-scenery" class="hidden mt-2">
+            <label id="lbl-scenery" for="input-scenery" class="block text-[11px] font-semibold text-slate-400 mb-1">Deskripsi lokasi tambahan (opsional, dipakai untuk pilihan Otomatis Indoor/Outdoor)</label>
+            <textarea id="input-scenery" rows="2" oninput="generatePrompts(false)" placeholder="cth. teras rumah dengan pot tanaman dan lantai keramik" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
+          </div>
+        </div>
+
+        <!-- 1. Durasi & Struktur Scene -->
+        <div>
+          <label id="lbl-duration" class="block text-xs font-semibold text-slate-300 mb-1.5">1. Durasi Total & Struktur Scene</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="dur-10_1" onclick="selectDurationMode('10_1')" class="dur-btn py-2 px-2 rounded-xl border text-xs font-bold transition text-center">
+              10 Detik<br><span class="text-[10px] font-normal opacity-80">1 Scene (Klip Pendek)</span>
+            </button>
+            <button id="dur-20_2" onclick="selectDurationMode('20_2')" class="dur-btn py-2 px-2 rounded-xl border text-xs font-bold transition text-center">
+              20 Detik<br><span class="text-[10px] font-normal opacity-80">2 Scene (10s+10s)</span>
+            </button>
+            <button id="dur-30_2" onclick="selectDurationMode('30_2')" class="dur-btn py-2 px-2 rounded-xl border text-xs font-bold transition text-center">
+              30 Detik<br><span class="text-[10px] font-normal opacity-80">2 Scene (15s+15s)</span>
+            </button>
+            <button id="dur-30_3" onclick="selectDurationMode('30_3')" class="dur-btn py-2 px-2 rounded-xl border text-xs font-bold transition text-center">
+              30 Detik<br><span class="text-[10px] font-normal opacity-80">3 Scene (10s×3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Lokasi Rekaman Asli -->
+        <div>
+          <label id="lbl-location" for="select-location" class="block text-xs font-semibold text-slate-300 mb-1.5">2. Lokasi Rekaman Tangan Asli (Screenshot Awal)</label>
+          <select id="select-location" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="auto_outdoor">🎯 Otomatis Sesuai Gambar Awal (Outdoor)</option>
+            <option value="auto_indoor">🎯 Otomatis Sesuai Gambar Awal (Indoor)</option>
+            <option value="tree_hollow">🌳 Lubang Batang Pohon (Outdoor)</option>
+            <option value="tree_roots">🌿 Celah Akar Pohon (Outdoor)</option>
+            <option value="fish_pond">🐟 Tepi Kolam Ikan (Air & Tanaman)</option>
+            <option value="river_stream">🏞️ Tepi Sungai / Batu Kali (Air Mengalir)</option>
+            <option value="soil_burrow">🕳️ Lubang Tanah / Rerumputan Kebun</option>
+            <option value="drain_gutter">💧 Tepi Selokan / Parit Air</option>
+            <option value="under_table">🏠 Kolong Meja / Belakang Barang (Indoor Tenang)</option>
+            <option value="behind_leaves">🍃 Balik Semak Daun</option>
+            <option value="flower_bush">🌸 Balik Bunga / Rumpun Bunga</option>
+            <option value="potted_plant">🪴 Balik / Dalam Pot Tanaman</option>
+          </select>
+        </div>
+
+        <!-- 3. Posisi Tangan & Gaya Bertengger -->
+        <div>
+          <label id="lbl-hand" for="select-hand" class="block text-xs font-semibold text-slate-300 mb-1.5">3. Posisi Tangan Asli & Gaya Bertengger</label>
+          <select id="select-hand" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="right_index_only">☝️ 1 Jari Telunjuk KANAN (Tanpa Elus — Gaya Viral)</option>
+            <option value="right_index_pet">☝️ 1 Jari Telunjuk KANAN + Tangan KIRI Mengelus</option>
+            <option value="left_index_only">☝️ 1 Jari Telunjuk KIRI (Tanpa Elus)</option>
+            <option value="left_index_pet">☝️ 1 Jari Telunjuk KIRI + Tangan KANAN Mengelus</option>
+            <option value="right_thumb_index">🤏 Ibu Jari + Telunjuk KANAN (Tanpa Elus)</option>
+            <option value="left_thumb_index">🤏 Ibu Jari + Telunjuk KIRI (Tanpa Elus)</option>
+            <option value="right_palm_pet">🖐️ Telapak Tangan KANAN + Tangan KIRI Mengelus</option>
+            <option value="right_palm_only">🖐️ Telapak Tangan KANAN Saja (Tanpa Elus)</option>
+            <option value="left_palm_pet">🖐️ Telapak Tangan KIRI + Tangan KANAN Mengelus</option>
+            <option value="left_palm_only">🖐️ Telapak Tangan KIRI Saja (Tanpa Elus)</option>
+          </select>
+          <p id="hand-reminder" class="text-[10px] text-amber-300 mt-1">⚠️ Pilihan tangan harus sama dengan tangan di frame awal.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div><label id="lbl-origin" for="select-origin" class="block text-xs font-semibold text-slate-300 mb-1.5">3b. Cara Makhluk Muncul</label>
+            <select id="select-origin" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="emerge">🌳 Muncul dari balik pohon / bunga / pot / semak</option>
+              <option value="transform">✨ Benda di dekat tangan berubah jadi makhluk</option>
+              <option value="fly">🕊️ Burung asli terbang keluar dari dedaunan lalu hinggap</option>
+            </select></div>
+          <div id="wrap-object" class="hidden"><label id="lbl-object" for="select-object" class="block text-xs font-semibold text-slate-300 mb-1.5">3c. Benda yang Berubah</label>
+            <select id="select-object" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="random">🎲 Acak Benda (Bervariasi)</option>
+              <option value="auto">🎯 Otomatis: benda yang ditunjuk di gambar awal</option>
+              <option value="leaf">🍃 Daun kecil</option>
+              <option value="paper">📄 Potongan kertas / label putih</option>
+              <option value="plastic">🍬 Potongan plastik / bungkus permen</option>
+              <option value="petal">🌸 Kelopak / kuncup bunga</option>
+              <option value="pebble">🪨 Kerikil kecil</option>
+              <option value="plant_tag">🏷️ Penanda tanaman plastik (di tanah pot)</option>
+              <option value="twig">🌿 Ranting kecil kering</option>
+              <option value="dry_leaf">🍂 Daun kering kecil</option>
+              <option value="seed">🌰 Biji / benih kecil</option>
+              <option value="bottle_cap">🧴 Tutup botol plastik</option>
+              <option value="button">🔘 Kancing kecil</option>
+              <option value="straw">🥤 Potongan sedotan</option>
+              <option value="thread">🧶 Gumpalan benang / kapas</option>
+              <option value="butterfly_pea">💙 Bunga telang biru</option>
+              <option value="yellow_petal">💛 Kelopak bunga kuning</option>
+              <option value="frangipani">🤍 Bunga kamboja putih</option>
+              <option value="jasmine">🌼 Kuntum melati putih</option>
+              <option value="water_petal">🌊 Kelopak merah hanyut di air sungai (berenang naik)</option>
+            </select></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label id="lbl-style" for="select-style" class="block text-xs font-semibold text-slate-300 mb-1.5">5b. Gaya Visual Ornamen</label>
+              <select id="select-style" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+                <option value="real">🪶 Bulu & Bunga Realistis</option>
+                <option value="paper">✂️ Papercraft 3D (Kertas Ukir)</option>
+              </select></div>
+            <div><label id="lbl-ending" for="select-ending" class="block text-xs font-semibold text-slate-300 mb-1.5">5c. Kejutan Akhir</label>
+              <select id="select-ending" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+                <option value="none">— Tanpa kejutan</option>
+                <option value="sneeze">🤧 Bersin, kelopak berhamburan</option>
+                <option value="loop">🔁 Menguncup kembali (loop)</option>
+                <option value="wink">😉 Menoleh ke kamera & berkedip</option>
+                <option value="spray">💦 Berbalik & menyemprot lensa (air + serbuk sari)</option>
+                <option value="relax">😌 Duduk santai di atas ekor kelopak</option>
+                <option value="fullring">⭕ Melebur jadi lingkaran penuh bulu putih</option>
+              </select></div>
+          </div>
+        </div>
+
+        <!-- 4. Jumlah Makhluk & Jenis Binatang -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-5">
+            <label id="lbl-count" for="select-count" class="block text-xs font-semibold text-slate-300 mb-1.5">4a. Jumlah Makhluk</label>
+            <select id="select-count" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-2.5 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="single">1️⃣ 1 Ekor (Tunggal)</option>
+              <option value="twin">2️⃣ 2 Ekor Kembar (Twin)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-7">
+            <label id="lbl-creature" for="select-creature" class="block text-xs font-semibold text-slate-300 mb-1.5">4b. Binatang Mungil Aneh & Lucu</label>
+            <select id="select-creature" onchange="handleRandomSelect('creature')" class="w-full rounded-xl border border-slate-700 px-2.5 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="random">🎲 Acak Kejutan Viral (Auto-Mix)</option>
+              <option value="bird">🐦 Burung Fantasi Mini (Sayap & Ekor)</option>
+              <option value="squirrel">🐿️ Tupai Terbang Mini (Sayap Kupu-Kupu)</option>
+              <option value="chameleon">🦎 Bunglon / Reptil Mini (Sisik & Ekor Merak)</option>
+              <option value="chick">🐤 Anak Ayam Kapas Mini (Bulu & Kipas)</option>
+              <option value="kitten">🐱 Anak Kucing Mini (Ekor Merak Hati)</option>
+              <option value="owl">🦉 Burung Hantu Mini (Mahkota & Sayap)</option>
+              <option value="betta">🐠 Ikan Cupang Mini (Sirip Mandala)</option>
+              <option value="panda_bird">🐼 Hibrida Panda-Burung</option>
+              <option value="tiger_bird">🐯 Hibrida Harimau-Burung</option>
+              <option value="fox_bird">🦊 Hibrida Rubah-Burung</option>
+              <option value="dragon_bird">🐲 Naga Mungil-Burung</option>
+              <option value="petal_mammal">🌸 Makhluk Mamalia Berkelopak (telinga & antena)</option>
+              <option value="white_bird">🕊️ Burung Putih Mungil (polos bersih)</option>
+              <option value="jewel_bird">💎 Burung Permata Metalik (zamrud + ungu)</option>
+              <option value="yellow_bird">🐤 Burung Kuning Berjambul</option>
+              <option value="fish_dragon">🐉 Naga Air Mungil (sirip cupang jingga-merah)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label id="lbl-base" for="select-base" class="block text-xs font-semibold text-slate-300 mb-1.5">4c. Warna Dasar Makhluk di Scene 1 (sebelum mekar)</label>
+          <select id="select-base" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="random">🎲 Acak Warna Dasar Menarik (Disarankan)</option>
+            <option value="red_black">🔴 Merah + Hitam</option>
+            <option value="blue_white">🔵 Biru + Putih</option>
+            <option value="green_yellow">🟢 Hijau + Kuning</option>
+            <option value="orange_black">🟠 Oranye + Hitam</option>
+            <option value="purple_white">🟣 Ungu + Putih</option>
+            <option value="pink_cyan">🩷 Merah Muda Pastel + Biru Cyan Neon</option>
+            <option value="gold_teal">🟡 Emas + Hijau Toska</option>
+            <option value="red_white">❤️ Merah + Putih</option>
+            <option value="yellow_blue">💛 Kuning Cerah + Biru</option>
+            <option value="magenta_lime">💜 Magenta + Hijau Limau</option>
+            <option value="rainbow">🌈 Pelangi Bergradasi</option>
+            <option value="white_pure">🤍 Putih Bersih (elegan)</option>
+            <option value="emerald_purple">💎 Zamrud Metalik + Ungu Tua</option>
+            <option value="yellow_mono">💛 Kuning Cerah Senada</option>
+            <option value="orange_flame">🔥 Jingga + Merah Menyala</option>
+            <option value="natural">🪶 Polos Natural (tanpa warna khusus)</option>
+          </select>
+        </div>
+
+        <!-- 5. Mode Mekar & Mahkota -->
+        <div>
+          <label id="lbl-bloom-style" for="select-bloom" class="block text-xs font-semibold text-slate-300 mb-1.5">5. Gaya Mekar Klimaks (Scene 2 / Scene 3)</label>
+          <select id="select-bloom" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="three_stage_floral">👑 Mekar Bertingkat 3 Lapis + Mahkota Bunga & Permata (Viral)</option>
+            <option value="five_stage">🌀 Mekar 5 Tahap + Kuncup di Tengah (Pola Viral 22 detik)</option>
+            <option value="seven_stage">🌀🌀 Mekar 7 Tahap + 2x Kuncup (Pola Viral Terbaru)</option>
+            <option value="peacock_mandala">🦚 Mandala Merak Raksasa dari Punggung (Pola Air Terjun)</option>
+            <option value="behind_fan">🌬️ Mekar Mendadak dari Balik Tubuh + Lingkaran Bulu Putih</option>
+            <option value="classic_symmetrical">🦚 Mekar Klasik 1 Lapis Simetris (Sayap / Ekor Megah)</option>
+          </select>
+        </div>
+
+        <!-- 6. Tema Warna Indah -->
+        <div>
+          <label id="lbl-palette" for="select-palette" class="block text-xs font-semibold text-slate-300 mb-1.5">6. Tema Warna Indah & Ornamen</label>
+          <select id="select-palette" onchange="handleRandomSelect('palette')" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="random">🎲 Acak Warna Viral (Kontras Tinggi)</option>
+            <option value="sakura_gold">🌸 Pink Sakura, Emas & Mutiara</option>
+            <option value="peacock_emerald">🦚 Hijau Zamrud, Biru Safir & Emas Merak</option>
+            <option value="ruby_sunset">🌺 Merah Rubi, Oranye Senja & Bunga Kembang Sepatu</option>
+            <option value="crystal_aurora">💎 Biru Es Kristal, Ungu Aurora & Perak</option>
+            <option value="rainbow_monarch">🦋 Pelangi Kupu-Kupu Monarch & Bunga Liar</option>
+            <option value="christmas">🎄 Natal: Merah, Hijau Pinus & Emas Salju</option>
+            <option value="halloween">🎃 Halloween: Oranye Labu, Ungu Malam & Hijau Neon</option>
+            <option value="valentine">💖 Valentine: Merah Mawar, Pink & Putih Mutiara</option>
+            <option value="galaxy">🌌 Galaksi: Nebula Ungu, Biru Kosmik & Perak</option>
+            <option value="neon_mandala">🔮 Mandala Neon: Merah, Ungu & Hijau Neon</option>
+            <option value="pastel_cyan">🩵 Merah Muda Pastel, Biru Cyan & Hijau Kekuningan</option>
+            <option value="turquoise_gold">🌊 Toska, Emas & Putih Krem</option>
+            <option value="fuchsia_lime">🌺 Fuchsia, Hijau Limau & Kuning Cerah</option>
+            <option value="lavender_mint">💐 Lavender, Mint & Perak Muda</option>
+            <option value="cream_gold">🤎 Krem Keemasan Monokrom (senada elegan)</option>
+            <option value="yellow_cream">🌼 Kuning Pastel & Putih Krem (senada)</option>
+            <option value="emerald_peacock">🦚 Zamrud, Toska & Ungu Metalik</option>
+            <option value="orange_sakura">🌸 Jingga Menyala, Kuning Emas & Sakura</option>
+          </select>
+        </div>
+
+        <!-- 7. Karakter Suara Narator -->
+        <div>
+          <label id="lbl-voice" for="select-voice" class="block text-xs font-semibold text-slate-300 mb-1.5">7. Karakter Suara Narator (Naskah VO)</label>
+          <select id="select-voice" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="male">👨 Pria Dewasa Antusias & Takjub (Natural POV)</option>
+            <option value="female">👩 Wanita Ramah, Hangat & Terkagum (Natural POV)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label id="lbl-camera" for="select-camera" class="block text-xs font-semibold text-slate-300 mb-1.5">5d. Gerakan Kamera</label>
+            <select id="select-camera" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="static">📌 Statis (skala aman, disarankan)</option>
+              <option value="follow">🎥 Handheld ikut naik & sedikit mundur</option>
+              <option value="pan_right">🏞️ Bergeser ke kanan memperlihatkan latar air terjun</option>
+            </select></div>
+          <div><label id="lbl-vostyle" for="select-vostyle" class="block text-xs font-semibold text-slate-300 mb-1.5">7b. Gaya Dialog VO</label>
+            <select id="select-vostyle" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="short">⚡ Pendek ala viral (Hello friend… One more)</option>
+              <option value="long">💬 Panjang & ekspresif (versi lama)</option>
+            </select></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label id="lbl-action" for="select-action" class="block text-xs font-semibold text-slate-300 mb-1.5">6b. Aksi Tengah (Mode 10 Detik)</label>
+            <select id="select-action" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="dance">💃 Berputar & menari ceria</option>
+              <option value="feed_watermelon">🍉 Diberi makan semangka (tangan kedua)</option>
+              <option value="feed_strawberry">🍓 Diberi makan stroberi (tangan kedua)</option>
+              <option value="feed_apple">🍎 Diberi makan potongan apel (tangan kedua)</option>
+              <option value="lively">🐾 Lincah saja (tanpa aksi khusus)</option>
+            </select></div>
+          <div><label id="lbl-bodyuse" for="select-bodyuse" class="block text-xs font-semibold text-slate-300 mb-1.5">3d. Bunga Jadi Bagian Tubuh</label>
+            <select id="select-bodyuse" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+              <option value="none">— Benda menyatu begitu saja</option>
+              <option value="tail">🪭 Jadi ekor kipas</option>
+              <option value="head">🌺 Menutupi kepala lalu mengempis + ekor</option>
+              <option value="wings">🦋 Jadi sayap kelopak</option>
+            </select></div>
+        </div>
+        <div><label id="lbl-motif" for="select-motif" class="block text-xs font-semibold text-slate-300 mb-1.5">5e. Motif Ornamen</label>
+          <select id="select-motif" onchange="generatePrompts(false)" class="w-full rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-400">
+            <option value="none">— Sesuai gaya/palet saja</option>
+            <option value="sakura_chrys">🌸 Sakura jadi krisan bertumpuk + awan & sulur</option>
+            <option value="rose_pearl">🌹 Mawar & peoni krem + mutiara + renda</option>
+            <option value="peacock_eye">🦚 Bulu merak bermata + sukulen/teratai</option>
+            <option value="leaf_vein">🍃 Urat daun & jaring halus + krisan kecil</option>
+          </select></div>
+        <p class="text-[11px] text-slate-400 -mt-1">Mode 10 detik: pola mekar memakai kipas klasik agar muat; dialog otomatis pendek.</p>
+
+        <!-- Workflow Tip Card -->
+        <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/25 p-3.5 space-y-1.5">
+          <p id="tip-title" class="text-xs font-bold text-emerald-300">🎬 Alur Kerja Emas Anti-Geser Skala (Google Flow):</p>
+          <ul id="tip-list" class="text-[11px] text-slate-300 space-y-1 list-disc list-inside leading-relaxed">
+            <li>Rekam tangan aslimu pakai <b>kamera belakang</b> di lokasi nyata.</li>
+            <li>Unggah video rekaman asli ke <b>Google Flow</b> lalu ambil <b>Last Frame</b> (jangan screenshot manual di CapCut agar skala 100% identik).</li>
+            <li>Gunakan tombol <b>Salin Visual Saja (0% Lip-Sync)</b> untuk generate video AI, lalu tempel <b>Naskah VO</b> saat editing.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Saved Prompts Library -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 id="lbl-saved-title" class="text-xs font-bold text-cyan-300 uppercase tracking-wider">💾 Arsip Prompt Tersimpan</h3>
+          <div class="flex items-center gap-1.5">
+            <button onclick="saveCurrentPromptSet()" class="px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/40 text-[11px] font-bold text-cyan-200 transition">
+              + Simpan
+            </button>
+            <button onclick="exportSavedTxt()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
+              .TXT
+            </button>
+          </div>
+        </div>
+        <div id="saved-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs text-slate-400">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Output Area -->
+    <section class="lg:col-span-7 space-y-4">
+      <!-- Summary Banner -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-emerald-500/30">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Konsep Aktif Siap Generate</span>
+          <h2 id="concept-headline" class="text-base sm:text-lg font-extrabold text-white mt-0.5">...</h2>
+          <p id="concept-subline" class="text-xs text-slate-400 mt-0.5">...</p>
+        </div>
+        <button onclick="copyAllPrompts()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition flex items-center gap-1.5">
+          <span>📋</span>
+          <span id="lbl-copy-all">Salin Semua Scene</span>
+        </button>
+      </div>
+
+      <!-- Scenes Container -->
+      <div id="scenes-container" class="space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+      <div id="caption-container"></div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2">
+    <span>✅</span>
+    <span id="toast-msg">Tersalin ke clipboard!</span>
+  </div>
+
+  <script>
+    // Protected brand signature
+    const _b = [65,100,97,109,32,66,101,119,111,107,32,83,116,117,100,105,111];
+    const _s = [84,105,110,121,32,70,111,114,101,115,116,32,87,111,110,100,101,114,115];
+    const getBrand = () => String.fromCharCode(..._b);
+    const getSeries = () => String.fromCharCode(..._s);
+
+    let lang = 'id';
+    let durationMode = '20_2';
+    let activeRoll = { creatureKey: 'bird', paletteKey: 'peacock_emerald' };
+    let currentGenerated = [];
+    let currentCaption = { title: '', desc: '', tags: '' };
+    let savedSets = JSON.parse(localStorage.getItem('abs_realpov_v2_saved') || '[]');
+
+    const PALETTES = {
+      sakura_gold: {
+        name_id: 'Pink Sakura, Emas & Mutiara',
+        name_en: 'Sakura Pink, Gold & Pearl',
+        desc_id: 'gradasi pink bunga sakura lembut, putih mutiara berkilau, dan aksen filigri emas hangat dengan taburan kelopak bunga 3D mungil',
+        desc_en: 'soft sakura blossom pink gradients, luminous pearl white, and warm gold filigree accents adorned with tiny 3D flower petals'
+      },
+      peacock_emerald: {
+        name_id: 'Hijau Zamrud, Biru Safir & Emas Merak',
+        name_en: 'Emerald Green, Sapphire Blue & Peacock Gold',
+        desc_id: 'hijau zamrud berkilau, biru safir metalik, dan pola mata bulu merak emas bercahaya dengan detail permata halus',
+        desc_en: 'iridescent emerald green, metallic sapphire blue, and luminous golden peacock-eye patterns with intricate jewel detailing'
+      },
+      ruby_sunset: {
+        name_id: 'Merah Rubi, Oranye Senja & Bunga Kembang Sepatu',
+        name_en: 'Ruby Red, Sunset Orange & Hibiscus',
+        desc_id: 'merah rubi menyala, gradasi oranye senja keemasan, dan kelopak bunga tropis berlapis yang mekar elegan',
+        desc_en: 'vibrant ruby red, golden sunset orange gradients, and layered tropical blossom petals blooming elegantly'
+      },
+      crystal_aurora: {
+        name_id: 'Biru Es Kristal, Ungu Aurora & Perak',
+        name_en: 'Crystal Ice Blue, Aurora Violet & Silver',
+        desc_id: 'biru es kristal bening, ungu aurora mistis, dan ukiran perak berkilauan seperti mahkota peri',
+        desc_en: 'translucent crystal ice blue, mystical aurora violet, and shimmering silver filigree like a fairy crown'
+      },
+      rainbow_monarch: {
+        name_id: 'Pelangi Kupu-Kupu Monarch & Bunga Liar',
+        name_en: 'Rainbow Monarch Butterfly & Wildflowers',
+        desc_id: 'perpaduan warna sayap kupu-kupu monarch oranye-hitam, biru morpho, dan gugusan bunga liar pastel warna-warni',
+        desc_en: 'a vivid fusion of orange-and-black monarch butterfly wings, morpho blue, and pastel wildflower clusters'
+      }
+    };
+
+    const CREATURES = {
+      bird: {
+        name_id: 'Burung Fantasi Mini',
+        name_en: 'Miniature Fantasy Songbird',
+        vo_id: 'sayap dan ekor meraknya', vo_en: 'its wings and peacock tail',
+        dance_id: 'melompat-lompat riang berganti kaki di ujung tangan, berputar kecil sambil mengepak sayap lebar, mengangkat dan mengibaskan kipas ekor, lalu membungkuk memamerkan mahkotanya', dance_en: 'hopping joyfully from foot to foot, spinning in a small circle while flapping its wide wings, lifting and fanning its tail, then bowing to show off its crown',
+        base_id_1: 'seekor burung mungil super imut seukuran ujung ibu jari berbulu halus polos alami dengan paruh mungil dan mata bulat cerah',
+        base_id_2: 'dua ekor burung mungil kembar identik super imut seukuran ujung ibu jari berbulu halus polos alami dengan paruh mungil dan mata bulat cerah',
+        base_en_1: 'a thumb-sized ultra-cute miniature songbird with plain natural fluffy plumage, tiny beak, and bright round eyes',
+        base_en_2: 'two identical twin thumb-sized ultra-cute miniature songbirds with plain natural fluffy plumage, tiny beaks, and bright round eyes',
+        lively_id: 'melompat-lompat lincah kecil di tempat, memiringkan kepala jenaka, mengepakkan sayap mungilnya cepat, dan berkicau riang',
+        lively_en: 'hopping briskly in place, tilting its head playfully, fluttering its tiny wings rapidly, and chirping cheerfully',
+        bloom_classic_id: 'membentangkan kedua sayap kupu-kupu besar dan kipas bulu ekor merak simetris yang mekar lebar dari punggungnya sambil kaki mungilnya tetap mencengkeram erat',
+        bloom_classic_en: 'unfurling wide symmetrical butterfly-like wings and a lush peacock tail fan from its back while its tiny claws remain firmly perched',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap dan mulus: pertama membentangkan sayap renda warna-warni lebar ke samping, kedua mengembangkan kipas ekor merak megah di belakang, dan ketiga memunculkan mahkota rangkaian bunga mekar 3D serta cincin permata bercahaya di atas kepala dan punggungnya',
+        bloom_3stage_en: 'unfolding a smooth 3-tier transformation in stages: first spreading wide colorful lace wings outward, second expanding a lush peacock tail fan behind, and third blooming a 3D floral crown with glowing jewel rings above its head and back',
+        sfx_indoor_id: 'suara kicauan halus burung mungil alami dan gesekan cakar lembut di kulit (suasana ruangan tenang tanpa suara hutan)',
+        sfx_outdoor_id: 'suara kicauan ceria burung mungil alami dan kepakan sayap lembut',
+        sfx_en: 'delicate natural tiny songbird chirps and soft wing flutters'
+      },
+      squirrel: {
+        name_id: 'Tupai Terbang Mini',
+        name_en: 'Miniature Flying Squirrel',
+        vo_id: 'sayap kupu-kupu dan mahkotanya', vo_en: 'its butterfly wings and crown',
+        dance_id: 'melompat kecil berputar di atas tangan, mengepakkan selaput sayap seolah hendak meluncur lalu mendarat lagi di titik yang sama, menari kecil sambil mengibaskan ekor tebal', dance_en: 'hopping and twirling on the hand, flaring its wing membranes as if gliding then landing back on the same spot, dancing in place while flicking its fluffy tail',
+        base_id_1: 'seekor tupai terbang mungil seukuran ibu jari berbulu krem-cokelat polos alami dengan ekor berbulu tebal melengkung di belakang dan mata hitam bulat besar',
+        base_id_2: 'dua ekor tupai terbang mungil kembar identik seukuran ibu jari berbulu krem-cokelat polos alami dengan ekor berbulu tebal di belakang dan mata bulat besar',
+        base_en_1: 'a thumb-sized miniature flying squirrel with plain natural cream-brown fur, a thick fluffy tail curled behind, and large round dark eyes',
+        base_en_2: 'two identical twin thumb-sized miniature flying squirrels with plain natural cream-brown fur, thick fluffy tails behind, and large round eyes',
+        lively_id: 'menggosok-gosokkan kedua tangan depannya yang mungil di depan dada dengan lincah, menoleh cepat penuh rasa ingin tahu, dan mengibaskan ekor tebalnya',
+        lively_en: 'briskly rubbing its tiny front paws together in front of its chest, glancing around curiously, and flicking its fluffy tail',
+        bloom_classic_id: 'membentangkan selaput sayap kupu-kupu warna-warni lebar di kedua sisi tubuh sementara ekor berbulu tebalnya tetap utuh terlihat di belakang dan kedua tangan depannya terlipat menggemaskan di depan dada',
+        bloom_classic_en: 'spreading wide colorful butterfly wing membranes from its sides while its thick fluffy tail remains clearly visible behind and its tiny front paws stay tucked adorably at its chest',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap: pertama selaput sayap kupu-kupu warna-warni terbentang lebar dari sisi tubuh (dengan ekor tebal tetap utuh di belakang dan tangan depan tetap di depan dada), kedua ujung sayap memunculkan pola mata merak berkilau, dan ketiga mahkota bunga mini 3D serta lengkung permata bercahaya mekar di atas punggungnya',
+        bloom_3stage_en: 'unfolding a 3-tier transformation in stages: first spreading wide colorful butterfly wing membranes from its sides (keeping its fluffy tail intact behind and front paws tucked at its chest), second revealing shimmering peacock-eye patterns on the wings, and third blooming a miniature 3D floral crown and glowing jewel arch above its back',
+        sfx_indoor_id: 'suara cicit halus tupai mungil alami dan gesekan cakar lembut di kulit (suasana ruangan tenang)',
+        sfx_outdoor_id: 'suara cicit lucu tupai mungil alami dan gemerisik bulu halus',
+        sfx_en: 'adorable tiny squirrel squeaks and soft fur rustles'
+      },
+      chameleon: {
+        name_id: 'Bunglon / Reptil Mini',
+        name_en: 'Miniature Fantasy Chameleon',
+        vo_id: 'sisik dan ekor meraknya', vo_en: 'its scales and peacock tail',
+        dance_id: 'merayap lincah menyamping lalu berputar, melompat kecil sambil memamerkan kipas ekor, dan berganti-ganti kilau warna sisik mengikuti gerakan', dance_en: 'scuttling sideways then spinning, hopping in place while showing off its tail fan, and shifting its scale shimmer with every move',
+        base_id_1: 'seekor bunglon mungil seukuran jari dengan kulit hijau-cokelat polos alami, ekor melingkar spiral di belakang, dan mata kerucut yang berputar-putar lucu',
+        base_id_2: 'dua ekor bunglon mungil kembar identik seukuran jari dengan kulit hijau-cokelat polos alami, ekor melingkar spiral di belakang, dan mata kerucut yang berputar-putar lucu',
+        base_en_1: 'a finger-sized miniature chameleon with plain natural green-brown skin, a tightly coiled spiral tail behind, and independently swiveling turret eyes',
+        base_en_2: 'two identical twin finger-sized miniature chameleons with plain natural green-brown skin, coiled spiral tails behind, and swiveling turret eyes',
+        lively_id: 'merayap lincah menyusuri jari, menepuk-nepuk ujung jari dengan kaki depannya, memiringkan kepala jenaka, dan menggerakkan ekor spiralnya aktif',
+        lively_en: 'scuttling briskly along the finger, tapping the fingertip with its tiny front foot, tilting its head playfully, and wiggling its spiral tail actively',
+        bloom_classic_id: 'mengubah seluruh kulit tubuhnya (kepala, punggung, kaki, hingga ekor) menjadi sisik kristal berkilau warna-warni, lalu pertama-tama mengangkat ekornya tinggi ke atas dan memekarkannya menjadi kipas ekor warna-warni megah seperti burung merak',
+        bloom_classic_en: 'shifting its entire body skin (head, back, legs, and tail) into shimmering iridescent crystal scales, then lifting its tail high upward and unfurling it into a magnificent colorful peacock-like tail fan',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap: pertama seluruh sisik kulit kepala hingga kakinya menyala berubah warna kristal berkilau, kedua ekornya terangkat tinggi ke atas dan mekar menjadi kipas ekor merak warna-warni lebar, dan ketiga rangkaian bunga 3D serta mahkota permata bercahaya mekar di sepanjang lengkungan ekor meraknya',
+        bloom_3stage_en: 'unfolding a 3-tier transformation in stages: first lighting up all scales from head to legs in shimmering crystal hues, second lifting its tail high upward and unfurling a wide colorful peacock tail fan, and third blooming 3D flowers and a glowing jewel crown along the crest of its tail fan',
+        sfx_indoor_id: 'suara gesekan halus cakar mungil di kulit tangan dan kilau kristal lembut (suasana ruangan tenang tanpa suara burung)',
+        sfx_outdoor_id: 'suara gesekan halus cakar mungil di kulit tangan dan gemerisik dedaunan tipis (tanpa suara burung)',
+        sfx_en: 'subtle tiny claw taps on skin and soft crystalline shimmer (strictly no bird chirps)'
+      },
+      chick: {
+        name_id: 'Anak Ayam Kapas Mini',
+        name_en: 'Miniature Silkie Chick',
+        vo_id: 'sayap dan kipas bulunya', vo_en: 'its wings and feather fan',
+        dance_id: 'berjingkat-jingkat melompat-lompat, berputar sambil mengepakkan sayap bulu, mengibas-ngibaskan kipas bulu, lalu membungkuk lucu', dance_en: 'bouncing and hopping, spinning while flapping its feather wings, shaking its feather fan, then taking a cute bow',
+        base_id_1: 'seekor anak ayam kapas super mungil seukuran ibu jari berbulu halus mengembang seperti bola kapas krem polos alami dengan paruh mungil dan mata bulat cerah',
+        base_id_2: 'dua ekor anak ayam kapas super mungil kembar identik seukuran ibu jari berbulu halus mengembang seperti bola kapas krem polos alami dengan paruh mungil dan mata bulat cerah',
+        base_en_1: 'a thumb-sized miniature silkie chick with plain natural cream puffball down feathers, a tiny beak, and bright round eyes',
+        base_en_2: 'two identical twin thumb-sized miniature silkie chicks with plain natural cream puffball down feathers, tiny beaks, and bright round eyes',
+        lively_id: 'berjingkat-jingkat lincah di tempat, mengepakkan sayap kapas mungilnya cepat, mematuk-matuk lucu ujung jari, dan menciap riang',
+        lively_en: 'bouncing briskly in place, flapping its tiny fluffy wings rapidly, pecking playfully at the fingertip, and peeping happily',
+        bloom_classic_id: 'memekarkan sayap bulu sutra berlapis dan kipas ekor merak warna-warni megah dari punggung dan ekornya sementara kaki mungilnya tetap berdiri lincah',
+        bloom_classic_en: 'unfurling layered silk-feather wings and a grand colorful peacock tail fan from its back and tail while its tiny feet remain perched lively',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap: pertama sayap bulu sutra warna-warni terbentang lebar di kedua sisi, kedua kipas ekor merak megah mengembang tinggi di belakang, dan ketiga mahkota bunga mekar 3D serta hiasan mutiara berkilau muncul di atas kepala dan kipas bulunya',
+        bloom_3stage_en: 'unfolding a 3-tier transformation in stages: first spreading colorful silk-feather wings wide on both sides, second expanding a grand peacock tail fan high behind, and third blooming a 3D floral crown and luminous pearl ornaments atop its head and feather fan',
+        sfx_indoor_id: 'suara ciapan halus anak ayam mungil alami dan kepakan bulu lembut (suasana ruangan tenang)',
+        sfx_outdoor_id: 'suara ciapan ceria anak ayam mungil alami dan kepakan bulu lembut',
+        sfx_en: 'adorable tiny baby chick peeps and soft fluffy wing flutters'
+      },
+      kitten: {
+        name_id: 'Anak Kucing Mini',
+        name_en: 'Miniature Fantasy Kitten',
+        vo_id: 'sayap dan ekor hatinya', vo_en: 'its wings and heart-shaped tail',
+        dance_id: 'melompat kecil lincah, berputar sambil mengibaskan ekor kipas hati, menepuk-nepuk udara dengan cakar empuk, lalu menggeliat manja', dance_en: 'making small agile hops, spinning while swishing its heart-shaped tail fan, batting the air with soft paws, then stretching adorably',
+        base_id_1: 'seekor anak kucing super mungil seukuran ibu jari berbulu halus polos alami dengan telinga kecil tegak, mata bulat berbinar, dan ekor berbulu lembut',
+        base_id_2: 'dua ekor anak kucing super mungil kembar identik seukuran ibu jari berbulu halus polos alami dengan telinga kecil tegak dan mata bulat berbinar',
+        base_en_1: 'a thumb-sized miniature kitten with plain natural soft fur, tiny upright ears, sparkling round eyes, and a fluffy tail',
+        base_en_2: 'two identical twin thumb-sized miniature kittens with plain natural soft fur, tiny upright ears, and sparkling round eyes',
+        lively_id: 'menggeliat lincah menggemaskan, menepuk-nepuk jari dengan cakar empuknya, memiringkan kepala lucu, dan mengeong pelan manja',
+        lively_en: 'stretching adorably, patting the finger with its tiny soft paws, tilting its head cutely, and letting out a soft tiny purr-meow',
+        bloom_classic_id: 'memekarkan sayap kupu-kupu bercahaya dari punggung dan mengembangkan ekor berbulu lebatnya menjadi kipas bulu warna-warni berbentuk hati megah di belakang tubuhnya',
+        bloom_classic_en: 'unfurling luminous butterfly wings from its back and fanning its fluffy tail into a grand colorful heart-shaped feather fan behind its body',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap: pertama sepasang sayap kupu-kupu pastel terbentang anggun dari punggung, kedua ekor lebatnya mekar menjadi kipas bulu merak berbentuk hati warna-warni di belakang, dan ketiga mahkota bunga mungil 3D serta lingkaran permata bercahaya mekar di atas telinga dan punggungnya',
+        bloom_3stage_en: 'unfolding a 3-tier transformation in stages: first spreading pastel butterfly wings gracefully from its back, second fanning its fluffy tail into a colorful heart-shaped peacock fan behind, and third blooming a tiny 3D floral crown and glowing jewel halo above its ears and back',
+        sfx_indoor_id: 'suara ngeongan super pelan anak kucing mungil dan dengkuran halus (suasana ruangan tenang)',
+        sfx_outdoor_id: 'suara ngeongan super pelan anak kucing mungil dan dengkuran halus',
+        sfx_en: 'ultra-soft tiny kitten mews and gentle purring'
+      },
+      owl: {
+        name_id: 'Burung Hantu Mini',
+        name_en: 'Miniature Fantasy Owlet',
+        vo_id: 'sayap mandala dan mahkotanya', vo_en: 'its mandala wings and crown',
+        dance_id: 'melompat-lompat kecil sambil memutar kepala jenaka, mengepakkan sayap mandala, lalu berputar pelan memamerkan kipas dan mahkotanya', dance_en: 'making small hops while swiveling its head comically, flapping its mandala wings, then slowly turning to show off its fan and crown',
+        base_id_1: 'seekor anak burung hantu super mungil seukuran ibu jari berbulu halus polos alami dengan mata bulat besar ekspresif dan jambul telinga mungil',
+        base_id_2: 'dua ekor anak burung hantu super mungil kembar identik seukuran ibu jari berbulu halus polos alami dengan mata bulat besar ekspresif',
+        base_en_1: 'a thumb-sized miniature owlet with plain natural soft down feathers, large expressive round eyes, and tiny ear tufts',
+        base_en_2: 'two identical twin thumb-sized miniature owlets with plain natural soft down feathers and large expressive round eyes',
+        lively_id: 'memutar-mutar kepalanya dengan gaya jenaka, mengedipkan mata bulat besarnya cepat, dan mengepakkan sayap mungilnya lincah',
+        lively_en: 'swiveling its head in a comical curious manner, blinking its large round eyes rapidly, and fluttering its tiny wings briskly',
+        bloom_classic_id: 'membentangkan kedua sayap berpola mandala warna-warni lebar dan mengembangkan kipas bulu ekor simetris di belakang punggungnya',
+        bloom_classic_en: 'spreading both colorful mandala-patterned wings wide and expanding a symmetrical tail feather fan behind its back',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap: pertama kedua sayap mandala warna-warni terbentang lebar ke samping, kedua kipas bulu merak bertingkat mengembang megah di belakang punggung, dan ketiga mahkota bunga 3D serta cincin bintang permata bercahaya mekar di atas jambul kepalanya',
+        bloom_3stage_en: 'unfolding a 3-tier transformation in stages: first spreading both colorful mandala wings wide outward, second expanding a tiered peacock feather fan behind its back, and third blooming a 3D floral crown and glowing star-jewel ring above its head tufts',
+        sfx_indoor_id: 'suara seruan halus anak burung hantu mungil dan kepakan bulu lembut (suasana ruangan tenang)',
+        sfx_outdoor_id: 'suara seruan halus anak burung hantu mungil dan kepakan bulu lembut',
+        sfx_en: 'soft tiny owlet hoots and gentle feather rustles'
+      },
+      betta: {
+        name_id: 'Ikan Cupang Mini (Melayang di Tetes Air)',
+        name_en: 'Miniature Fantasy Betta (In Water Droplet)',
+        vo_id: 'sirip mandalanya', vo_en: 'its mandala fins',
+        dance_id: 'melesat berputar di dalam tetes air, melompat kecil menyundul permukaan tetes tanpa memecahnya, lalu mengibaskan sirip mandala seperti menari', dance_en: 'darting and spiraling inside the droplet, making small leaps that nudge the surface without bursting it, then fanning its mandala fins like a dance',
+        base_id_1: 'seekor ikan cupang super mungil seukuran ujung kuku dengan sirip polos transparan alami yang berenang lincah di dalam gelembung tetes air bening yang menempel di ujung tangan',
+        base_id_2: 'dua ekor ikan cupang super mungil kembar identik seukuran ujung kuku dengan sirip polos transparan alami yang berenang berputar lincah di dalam gelembung tetes air bening di tangan',
+        base_en_1: 'a fingernail-sized miniature betta fish with plain natural translucent fins swimming briskly inside a crystal-clear water droplet resting on the hand',
+        base_en_2: 'two identical twin fingernail-sized miniature betta fish with plain natural translucent fins swimming playfully together inside a crystal-clear water droplet on the hand',
+        lively_id: 'berenang berputar lincah di dalam tetes air bening, mengibas-ngibaskan sirip mungilnya cepat, dan menyundul lembut permukaan air di dekat jari',
+        lively_en: 'darting and swirling briskly inside the clear water droplet, flicking its tiny fins rapidly, and nudging playfully near the fingertip',
+        bloom_classic_id: 'memekarkan seluruh sirip ekor dan sirip punggungnya menjadi renda mandala warna-warni luas seperti gaun penari di dalam tetes air berkilau',
+        bloom_classic_en: 'unfurling all its tail and dorsal fins into an expansive colorful mandala lace like a dancer’s gown inside the shimmering water droplet',
+        bloom_3stage_id: 'memekarkan transformasi 3 lapis secara bertahap di dalam tetes air berkilau: pertama sirip samping dan punggungnya memanjang berkilau warna-warni, kedua sirip ekornya mekar membentuk kipas renda mandala lebar memukau, dan ketiga mahkota bunga teratai mini 3D serta kilau mutiara bercahaya mekar di puncak siripnya',
+        bloom_3stage_en: 'unfolding a 3-tier transformation inside the shimmering water droplet: first elongating its dorsal and pectoral fins in iridescent colors, second fanning its tail into a wide intricate mandala lace, and third blooming a miniature 3D lotus crown and luminous pearls atop its crest',
+        sfx_indoor_id: 'suara gemericik halus tetes air bening dan kilau gelembung lembut (suasana ruangan tenang)',
+        sfx_outdoor_id: 'suara gemericik air alami dan kilau tetes air bening',
+        sfx_en: 'delicate water droplet ripples and soft crystalline shimmer'
+      }
+    };
+
+    const LOCATIONS = {
+      auto_outdoor: {
+        isIndoor: false,
+        hideout_id: 'titik persembunyian alami atau celah yang terlihat tepat di depan tangan pada gambar awal',
+        hideout_en: 'the natural hiding spot or crevice visible right in front of the hand in the initial image',
+        ambience_id: 'suara alam luar ruangan tipis yang sesuai foto (angin ringan, dedaunan)',
+        ambience_en: 'subtle outdoor nature ambience matching the photo (light breeze, leaves)'
+      },
+      auto_indoor: {
+        isIndoor: true,
+        hideout_id: 'titik persembunyian atau celah yang terlihat tepat di depan tangan pada gambar awal',
+        hideout_en: 'the hiding spot or gap visible right in front of the hand in the initial image',
+        ambience_id: 'suara suasana ruangan yang tenang (DILARANG suara burung hutan, jangkrik, atau angin luar)',
+        ambience_en: 'quiet indoor room tone (strictly NO forest birds, NO crickets, NO outdoor wind)'
+      },
+      tree_hollow: {
+        isIndoor: false,
+        hideout_id: 'dalam lubang gelap batang pohon tua tepat di depan tangan pada gambar',
+        hideout_en: 'inside the dark hollow of the old tree trunk right in front of the hand in the image',
+        ambience_id: 'suara angin sepoi-sepoi dan dedaunan hutan alami',
+        ambience_en: 'gentle forest breeze and subtle rustling leaves'
+      },
+      tree_roots: {
+        isIndoor: false,
+        hideout_id: 'celah akar pohon tua tepat di depan tangan pada gambar',
+        hideout_en: 'the crevice between the old tree roots right in front of the hand in the image',
+        ambience_id: 'suara alam terbuka dan dedaunan tipis alami',
+        ambience_en: 'subtle outdoor nature and soft leaf rustles'
+      },
+      fish_pond: {
+        isIndoor: false,
+        hideout_id: 'balik tanaman air dan tepi kolam ikan tepat di depan tangan pada gambar',
+        hideout_en: 'behind the aquatic plants at the edge of the fish pond right in front of the hand in the image',
+        ambience_id: 'suara gemericik air kolam ikan yang tenang dan alami',
+        ambience_en: 'calm, natural fish pond water ripples'
+      },
+      river_stream: {
+        isIndoor: false,
+        hideout_id: 'sela-sela batu kali di tepi aliran sungai tepat di depan tangan pada gambar',
+        hideout_en: 'between the river stones at the stream edge right in front of the hand in the image',
+        ambience_id: 'suara aliran air sungai jernih yang menenangkan',
+        ambience_en: 'soothing natural flowing stream water'
+      },
+      soil_burrow: {
+        isIndoor: false,
+        hideout_id: 'lubang tanah kecil di antara rerumputan kebun tepat di depan tangan pada gambar',
+        hideout_en: 'the small soil burrow among the garden grass right in front of the hand in the image',
+        ambience_id: 'suara angin kebun ringan dan gemerisik rumput alami',
+        ambience_en: 'light garden breeze and natural grass rustles'
+      },
+      drain_gutter: {
+        isIndoor: false,
+        hideout_id: 'tepi celah selokan berair tepat di depan tangan pada gambar',
+        hideout_en: 'the edge of the wet drain crevice right in front of the hand in the image',
+        ambience_id: 'suara tetesan dan aliran air tipis alami',
+        ambience_en: 'subtle natural water trickles'
+      },
+      under_table: {
+        isIndoor: true,
+        hideout_id: 'kolong gelap di bawah meja atau celah belakang barang di lantai ruangan tepat di depan tangan pada gambar',
+        hideout_en: 'the dark space under the table or behind the object on the indoor floor right in front of the hand in the image',
+        ambience_id: 'suara suasana ruangan dalam rumah yang tenang dan alami (DILARANG ada suara burung hutan atau jangkrik)',
+        ambience_en: 'quiet, natural indoor home room tone (strictly NO forest birds, NO outdoor crickets)'
+      }
+    };
+
+    const HANDS = {
+      right_index_only: {
+        noun_id: 'jari', noun_en: 'finger',
+        perch_id: 'ujung jari telunjuk tangan KANAN asli dalam gambar',
+        perch_en: 'the tip of the original RIGHT index finger in the image',
+        pet_s1_id: 'Tangan KANAN tetap stabil teracung alami tanpa ada tangan kedua yang masuk.',
+        pet_s1_en: 'The original RIGHT hand remains steady with no second hand entering the frame.',
+        hasPet: false
+      },
+      right_index_pet: {
+        noun_id: 'jari', noun_en: 'finger',
+        perch_id: 'ujung jari telunjuk tangan KANAN asli dalam gambar',
+        perch_en: 'the tip of the original RIGHT index finger in the image',
+        pet_s1_id: 'Kemudian tangan KIRI masuk lembut dari tepi layar dan mengelus pelan kepala mungilnya dengan ujung jari kosong, lalu mundur perlahan keluar bingkai.',
+        pet_s1_en: 'Then the LEFT hand enters gently from the frame edge, softly strokes its tiny head with an empty fingertip, and smoothly withdraws out of frame.',
+        hasPet: true
+      },
+      left_index_only: {
+        noun_id: 'jari', noun_en: 'finger',
+        perch_id: 'ujung jari telunjuk tangan KIRI asli dalam gambar',
+        perch_en: 'the tip of the original LEFT index finger in the image',
+        pet_s1_id: 'Tangan KIRI tetap stabil teracung alami tanpa ada tangan kedua yang masuk.',
+        pet_s1_en: 'The original LEFT hand remains steady with no second hand entering the frame.',
+        hasPet: false
+      },
+      left_index_pet: {
+        noun_id: 'jari', noun_en: 'finger',
+        perch_id: 'ujung jari telunjuk tangan KIRI asli dalam gambar',
+        perch_en: 'the tip of the original LEFT index finger in the image',
+        pet_s1_id: 'Kemudian tangan KANAN masuk lembut dari tepi layar dan mengelus pelan kepala mungilnya dengan ujung jari kosong, lalu mundur perlahan keluar bingkai.',
+        pet_s1_en: 'Then the RIGHT hand enters gently from the frame edge, softly strokes its tiny head with an empty fingertip, and smoothly withdraws out of frame.',
+        hasPet: true
+      },
+      right_palm_pet: {
+        noun_id: 'telapak tangan', noun_en: 'palm',
+        perch_id: 'atas telapak tangan KANAN asli dalam gambar',
+        perch_en: 'the open palm of the original RIGHT hand in the image',
+        pet_s1_id: 'Kemudian tangan KIRI masuk lembut dari tepi layar dan mengelus-elus pelan kepala serta punggung mungilnya dengan ujung jari kosong, lalu mundur perlahan keluar bingkai.',
+        pet_s1_en: 'Then the LEFT hand enters gently from the frame edge, softly strokes its tiny head and back with empty fingertips, and smoothly withdraws out of frame.',
+        hasPet: true
+      },
+      right_palm_only: {
+        noun_id: 'telapak tangan', noun_en: 'palm',
+        perch_id: 'atas telapak tangan KANAN asli dalam gambar',
+        perch_en: 'the open palm of the original RIGHT hand in the image',
+        pet_s1_id: 'Tangan KANAN tetap stabil menopang alami tanpa ada tangan kedua yang masuk.',
+        pet_s1_en: 'The original RIGHT hand remains steady supporting it with no second hand entering the frame.',
+        hasPet: false
+      },
+      left_palm_pet: {
+        noun_id: 'telapak tangan', noun_en: 'palm',
+        perch_id: 'atas telapak tangan KIRI asli dalam gambar',
+        perch_en: 'the open palm of the original LEFT hand in the image',
+        pet_s1_id: 'Kemudian tangan KANAN masuk lembut dari tepi layar dan mengelus-elus pelan kepala serta punggung mungilnya dengan ujung jari kosong, lalu mundur perlahan keluar bingkai.',
+        pet_s1_en: 'Then the RIGHT hand enters gently from the frame edge, softly strokes its tiny head and back with empty fingertips, and smoothly withdraws out of frame.',
+        hasPet: true
+      },
+      left_palm_only: {
+        noun_id: 'telapak tangan', noun_en: 'palm',
+        perch_id: 'atas telapak tangan KIRI asli dalam gambar',
+        perch_en: 'the open palm of the original LEFT hand in the image',
+        pet_s1_id: 'Tangan KIRI tetap stabil menopang alami tanpa ada tangan kedua yang masuk.',
+        pet_s1_en: 'The original LEFT hand remains steady supporting it with no second hand entering the frame.',
+        hasPet: false
+      }
+    };
+
+    const OBJECTS = {
+      auto: ['benda kecil yang ditunjuk jari', 'the small object the finger points at'],
+      leaf: ['selembar daun kecil', 'a small leaf'],
+      paper: ['potongan kertas atau label putih kecil', 'a small piece of white paper or label'],
+      plastic: ['potongan plastik atau bungkus permen kecil', 'a small piece of plastic or candy wrapper'],
+      petal: ['kelopak atau kuncup bunga kecil', 'a small flower petal or bud'],
+      pebble: ['kerikil kecil', 'a small pebble']
+    };
+    const ENDINGS = {
+      sneeze: ['Di detik terakhir makhluk itu tiba-tiba bersin kecil sampai kelopak dan serpihan ornamennya berhamburan ringan di sekitar tangan, lalu menoleh ke kamera dengan lucu.', 'In the final second the creature suddenly sneezes, scattering petals and ornament flakes lightly around the hand, then turns to the camera cutely.'],
+      loop: ['Di detik terakhir seluruh ornamen menguncup perlahan kembali ke bentuk polos awal sehingga akhir video menyambung mulus dengan awal video (seamless loop).', 'In the final second all ornaments slowly fold back into the plain original form so the ending connects seamlessly to the start (seamless loop).'],
+      wink: ['Di detik terakhir makhluk itu menoleh ke arah kamera, berkedip pelan, dan memiringkan kepala lucu sementara ornamennya tetap bersinar.', 'In the final second the creature turns to the camera, blinks slowly, and tilts its head cutely while its ornaments keep glowing.']
+    };
+    const BLOOM5 = ['memekarkan transformasi 5 tahap bertahap dan mulus: (1) sayap melengkung ke atas membentuk bingkai hati dengan bunga teratai di dadanya, (2) seluruh sayap menguncup rapat menjadi kolom kelopak bertingkat lalu mekar masif menjadi kipas besar berpola daun, (3) sayap luar membentuk bingkai hati besar sementara bunga tengah tumbuh menjadi susunan kelopak berlapis seperti sukulen raksasa, (4) tubuhnya menjulang menjadi menara kelopak berlapis, (5) ditutup mandala simetris dua tingkat yang penuh dan bercahaya', 'unfolding a smooth 5-stage transformation: (1) the wings curve upward into a heart-shaped frame with a lotus flower on its chest, (2) all wings fold tightly into a tiered petal column then burst open into a huge leaf-patterned fan, (3) the outer wings form a large heart frame while the central flower grows into a layered giant succulent-like bloom, (4) the body rises into a tiered petal tower, (5) finishing as a full, glowing, perfectly symmetrical two-tier mandala'];
+    const PAPER = [' Semua ornamen berupa kelopak kertas ukir 3D berlapis (papercraft) bertepi halus dengan pola mandala.', ' All ornaments are layered 3D paper-cut (papercraft) petals with fine edges and mandala patterns.'];
+    const mkHybrid = (nId, nEn, hId, hEn) => ({
+      name_id: nId, name_en: nEn, vo_id: 'sayap dan ekornya', vo_en: 'its wings and tail',
+      dance_id: 'melompat-lompat riang di ujung tangan, berputar kecil sambil mengepakkan sayap lebar dan mengibaskan kipas ekornya, lalu membungkuk lucu',
+      dance_en: 'hopping joyfully on the hand, spinning in a small circle while flapping its wide wings and fanning its tail, then taking a cute bow',
+      base_id_1: `seekor makhluk hibrida mungil seukuran ibu jari dengan ${hId}, tubuh burung kecil berbulu halus polos alami, sayap mungil, dan cakar burung`,
+      base_id_2: `dua ekor makhluk hibrida mungil kembar identik seukuran ibu jari dengan ${hId}, tubuh burung kecil berbulu halus polos alami, sayap mungil, dan cakar burung`,
+      base_en_1: `a thumb-sized tiny hybrid creature with ${hEn}, a small bird body with plain natural fluffy feathers, tiny wings, and bird claws`,
+      base_en_2: `two identical twin thumb-sized tiny hybrid creatures with ${hEn}, small bird bodies with plain natural fluffy feathers, tiny wings, and bird claws`,
+      lively_id: 'menoleh penasaran, mengepakkan sayap mungilnya cepat, dan membuka paruh seolah berkicau riang',
+      lively_en: 'looking around curiously, fluttering its tiny wings rapidly, and opening its beak as if chirping cheerfully',
+      bloom_classic_id: 'membentangkan sayap lebar dan mengembangkan kipas ekor merak simetris megah dari punggungnya sementara cakar mungilnya tetap mencengkeram',
+      bloom_classic_en: 'spreading its wings wide and fanning a grand symmetrical peacock tail from its back while its tiny claws stay gripping',
+      bloom_3stage_id: 'memekarkan transformasi 3 lapis bertahap: pertama sayap terbentang lebar membentuk bingkai bunga, kedua ekornya mengembang menjadi kipas merak megah, ketiga mahkota bunga 3D serta permata bercahaya mekar di atas kepalanya',
+      bloom_3stage_en: 'unfolding a 3-tier transformation in stages: first spreading its wings into a floral frame, second expanding its tail into a grand peacock fan, third blooming a 3D floral crown and glowing jewels above its head',
+      sfx_indoor_id: 'suara kicauan halus makhluk mungil dan kepakan sayap lembut (suasana ruangan tenang)',
+      sfx_outdoor_id: 'suara kicauan ceria makhluk mungil dan kepakan sayap lembut',
+      sfx_en: 'delicate tiny creature chirps and soft wing flutters'
+    });
+    Object.assign(CREATURES, {
+      panda_bird: mkHybrid('Hibrida Panda-Burung', 'Panda-Bird Hybrid', 'kepala dan telinga panda bulat berbulu hitam-putih dengan bercak mata hitam', 'a fluffy round panda head with small round ears and dark eye patches'),
+      tiger_bird: mkHybrid('Hibrida Harimau-Burung', 'Tiger-Bird Hybrid', 'kepala dan telinga harimau berbulu loreng oranye-hitam serta paruh merah menyala', 'a striped orange-and-black tiger head with small ears and a bright red beak'),
+      fox_bird: mkHybrid('Hibrida Rubah-Burung', 'Fox-Bird Hybrid', 'kepala dan telinga runcing rubah oranye berujung putih', 'a fluffy orange fox head with pointed white-tipped ears'),
+      dragon_bird: mkHybrid('Naga Mungil-Burung', 'Tiny Dragon-Bird Hybrid', 'kepala naga mungil bersisik dengan tanduk kecil dan mata bulat besar', 'a cute tiny scaled dragon head with little horns and big round eyes')
+    });
+    Object.assign(PALETTES, {
+      christmas: { name_id: 'Natal: Merah, Hijau Pinus & Emas Salju', name_en: 'Christmas Red, Pine Green & Snow Gold', desc_id: 'merah natal hangat, hijau pinus berkilau, aksen emas, dan serpihan salju mutiara', desc_en: 'warm Christmas red, shimmering pine green, gold accents, and pearl snowflake details' },
+      halloween: { name_id: 'Halloween: Oranye Labu, Ungu Malam & Hijau Neon', name_en: 'Halloween Pumpkin Orange, Midnight Purple & Neon Green', desc_id: 'oranye labu menyala, ungu malam misterius, dan aksen hijau neon bercahaya', desc_en: 'glowing pumpkin orange, mysterious midnight purple, and luminous neon green accents' },
+      valentine: { name_id: 'Valentine: Merah Mawar, Pink & Putih Mutiara', name_en: 'Valentine Rose Red, Pink & Pearl White', desc_id: 'merah mawar, pink lembut, putih mutiara, dengan kelopak mawar dan bentuk hati yang simetris', desc_en: 'rose red, soft pink, pearl white, with rose petals and symmetrical heart shapes' },
+      galaxy: { name_id: 'Galaksi: Nebula Ungu, Biru Kosmik & Perak', name_en: 'Galaxy Nebula Purple, Cosmic Blue & Silver', desc_id: 'ungu nebula, biru kosmik, dan taburan bintang perak berkilau', desc_en: 'nebula purple, cosmic blue, and sparkling silver star dust' },
+      neon_mandala: { name_id: 'Mandala Neon: Merah, Ungu & Hijau Neon', name_en: 'Neon Mandala Red, Purple & Neon Green', desc_id: 'merah menyala, ungu, putih krem, dan tepi hijau neon dengan pola mandala', desc_en: 'vivid red, purple, cream white, and neon green edges with mandala patterns' }
+    });
+    Object.assign(LOCATIONS, {
+      behind_leaves: { isIndoor: false, hideout_id: 'balik semak daun hijau tepat di depan tangan pada gambar', hideout_en: 'from behind the green leafy bush right in front of the hand in the image', ambience_id: 'suara dedaunan lembut dan angin ringan', ambience_en: 'soft leaf rustles and a light breeze' },
+      flower_bush: { isIndoor: false, hideout_id: 'balik rumpun bunga tepat di depan tangan pada gambar', hideout_en: 'from behind the flower bush right in front of the hand in the image', ambience_id: 'suara angin ringan dan gemerisik kelopak bunga', ambience_en: 'a light breeze and soft petal rustles' },
+      potted_plant: { isIndoor: false, hideout_id: 'balik atau dalam pot tanaman tepat di depan tangan pada gambar', hideout_en: 'from behind or inside the potted plant right in front of the hand in the image', ambience_id: 'suara halus daun dan angin ringan sekitar pot', ambience_en: 'soft leaf rustles and a light breeze around the pot' }
+    });
+
+    const BASECOLORS = {
+      red_black: ['merah menyala dan hitam', 'vivid red and black'],
+      blue_white: ['biru cerah dan putih', 'bright blue and white'],
+      green_yellow: ['hijau segar dan kuning', 'fresh green and yellow'],
+      orange_black: ['oranye dan hitam loreng', 'orange and black striped'],
+      purple_white: ['ungu dan putih', 'purple and white']
+    };
+
+    const BLOOM7 = ['memekarkan transformasi 7 tahap bertahap dan mulus: (1) tubuhnya tumbuh dari bentuk sehelai bulu bergradasi hingga memiliki kepala, mata, sayap kecil, dan kaki yang mencengkeram, (2) kedua sayap membentang lebar dengan ukiran geometris berlapis dan ekor menjulang, (3) ujung sayap melengkung bertemu membentuk bingkai hati berpola mandala dan kepalanya menjadi dua bunga teratai bertumpuk, (4) sayap menguncup merapat ke belakang sementara bunga atas memanjang menjadi menara kelopak runcing berlapis, (5) sayap mekar kembali membentuk mandala penuh dan puncak menara bercabang menjadi 5 tangkai berbonggol bunga besar, (6) kelima bonggol menguncup dan melebur kembali menjadi satu bunga teratai di dalam bingkai hati, (7) dari tengah teratai tumbuh lagi menara kelopak berlapis yang puncaknya mekar menjadi 6 bonggol bunga besar', 'unfolding a smooth 7-stage transformation: (1) its body grows from a single gradient feather shape into a head, eyes, tiny wings and gripping feet, (2) both wings spread wide with intricate layered geometric carving while the tail rises, (3) the wing tips curve and meet into a heart-shaped mandala frame while its head becomes two stacked lotus flowers, (4) the wings fold tight behind it while the upper flower stretches into a tall tower of pointed layered petals, (5) the wings bloom again into a full mandala and the tower top branches into 5 stems with large flower bulbs, (6) the five bulbs fold up and melt back into a single lotus inside the heart frame, (7) from the lotus a layered petal tower grows again and its top blooms into 6 large flower bulbs'];
+    Object.assign(OBJECTS, {
+      plant_tag: ['penanda tanaman plastik pipih kecil yang tertancap di tanah pot', 'a small flat plastic plant tag stuck in the pot soil'],
+      twig: ['ranting kecil kering', 'a small dry twig'],
+      dry_leaf: ['daun kering kecil', 'a small dry leaf'],
+      seed: ['biji atau benih kecil', 'a small seed'],
+      bottle_cap: ['tutup botol plastik kecil', 'a small plastic bottle cap'],
+      button: ['kancing kecil', 'a small button'],
+      straw: ['potongan sedotan kecil', 'a small piece of drinking straw'],
+      thread: ['gumpalan benang atau kapas kecil', 'a small tuft of thread or cotton']
+    });
+    const OBJ_RAND = Object.fromEntries(Object.entries(OBJECTS).filter(([k]) => k !== 'auto'));
+    Object.assign(BASECOLORS, {
+      pink_cyan: ['merah muda pastel dan biru cyan neon', 'pastel pink and neon cyan'],
+      gold_teal: ['emas dan hijau toska', 'gold and teal'],
+      red_white: ['merah dan putih', 'red and white'],
+      yellow_blue: ['kuning cerah dan biru', 'bright yellow and blue'],
+      magenta_lime: ['magenta dan hijau limau', 'magenta and lime green'],
+      rainbow: ['pelangi bergradasi', 'rainbow gradient']
+    });
+    Object.assign(PALETTES, {
+      pastel_cyan: { name_id: 'Merah Muda Pastel, Biru Cyan & Hijau Kekuningan', name_en: 'Pastel Pink, Cyan Blue & Yellow-Green', desc_id: 'merah muda pastel, biru cyan terang, dan ujung hijau kekuningan dengan ukiran kertas berlapis', desc_en: 'pastel pink, bright cyan blue, and yellow-green tips with layered paper-cut carving' },
+      turquoise_gold: { name_id: 'Toska, Emas & Putih Krem', name_en: 'Turquoise, Gold & Cream White', desc_id: 'toska jernih, emas berkilau, dan putih krem lembut', desc_en: 'clear turquoise, shimmering gold, and soft cream white' },
+      fuchsia_lime: { name_id: 'Fuchsia, Hijau Limau & Kuning Cerah', name_en: 'Fuchsia, Lime Green & Bright Yellow', desc_id: 'fuchsia menyala, hijau limau segar, dan kuning cerah yang kontras', desc_en: 'vivid fuchsia, fresh lime green, and contrasting bright yellow' },
+      lavender_mint: { name_id: 'Lavender, Mint & Perak Muda', name_en: 'Lavender, Mint & Light Silver', desc_id: 'lavender lembut, hijau mint segar, dan perak muda berkilau', desc_en: 'soft lavender, fresh mint green, and shimmering light silver' }
+    });
+
+    Object.assign(OBJECTS, {
+      butterfly_pea: ['dua kuntum bunga telang biru keunguan', 'two blue-purple butterfly pea flowers'],
+      yellow_petal: ['sejumput kelopak bunga kuning', 'a pinch of yellow flower petals'],
+      frangipani: ['sekuntum bunga kamboja putih', 'a white frangipani flower'],
+      jasmine: ['beberapa kuntum melati putih', 'a few white jasmine buds']
+    });
+    Object.assign(OBJ_RAND, { butterfly_pea: OBJECTS.butterfly_pea, yellow_petal: OBJECTS.yellow_petal, frangipani: OBJECTS.frangipani, jasmine: OBJECTS.jasmine });
+    Object.assign(ENDINGS, {
+      spray: ['Di detik terakhir makhluk itu berbalik membelakangi kamera lalu tiba-tiba menyemprotkan air bening bercampur serbuk sari kuning dan percikan glitter ke arah lensa hingga menutupi layar.', 'In the final second the creature turns its back to the camera then suddenly sprays clear water mixed with yellow pollen and glitter sparkles toward the lens until it covers the screen.'],
+      relax: ['Di detik terakhir makhluk itu duduk santai dan nyaman di atas ekor kelopaknya sambil menatap kamera.', 'In the final second the creature sits down relaxed and comfortable on top of its petal tail while looking at the camera.']
+    });
+    const FOOD = { feed_watermelon: ['sepotong kecil semangka merah', 'a small piece of red watermelon'], feed_strawberry: ['sebuah stroberi kecil', 'a small strawberry'], feed_apple: ['sepotong kecil apel', 'a small apple slice'] };
+    const BODYUSE = {
+      none: ['', ''],
+      tail: [' Kelopak bunga aslinya tidak hilang: ia menjadi ekor lebar seperti kipas pada tubuh makhluk.', ' The real petals do not vanish: they become the creature\'s wide fan-like tail.'],
+      head: [' Satu kelopak menutupi kepalanya lalu perlahan mengempis menampakkan kepala mungil, sedangkan kelopak lain tetap menjadi ekor kipas.', ' One petal covers its head then slowly deflates to reveal its tiny head, while another petal stays as a fan tail.'],
+      wings: [' Kelopak bunga aslinya menjadi sayap kelopak di kiri dan kanan tubuhnya.', ' The real petals become petal wings on both sides of its body.']
+    };
+    const petalMammal = mkHybrid('Makhluk Mamalia Berkelopak', 'Petal Mammal Sprite', '', '');
+    Object.assign(petalMammal, {
+      base_id_1: 'seekor makhluk fantasi mamalia mungil seukuran ibu jari berbulu halus polos alami dengan telinga runcing berbagian dalam merah muda, mata bulat hitam besar, antena melengkung di kepala, empat kaki ramping, dan tubuh berlapis kelopak bunga',
+      base_id_2: 'dua ekor makhluk fantasi mamalia mungil kembar identik seukuran ibu jari berbulu halus polos alami dengan telinga runcing berbagian dalam merah muda, mata bulat hitam besar, antena melengkung di kepala, empat kaki ramping, dan tubuh berlapis kelopak bunga',
+      base_en_1: 'a thumb-sized tiny fantasy mammal creature with plain natural soft fur, pointed ears with pink insides, big round black eyes, curved antennae on its head, four slender legs, and a body layered with flower petals',
+      base_en_2: 'two identical twin thumb-sized tiny fantasy mammal creatures with plain natural soft fur, pointed ears with pink insides, big round black eyes, curved antennae on their heads, four slender legs, and bodies layered with flower petals',
+      bloom_classic_id: 'mengembangkan ekor dan sayap kelopak bunganya menjadi kipas besar menyerupai bulu merak dengan ujung melengkung',
+      bloom_classic_en: 'expanding its petal tail and wings into a large peacock-like fan with curved tips',
+      sfx_indoor_id: 'suara cicit kecil yang lucu dan gemerisik kelopak lembut', sfx_outdoor_id: 'suara cicit kecil yang lucu dan gemerisik kelopak lembut', sfx_en: 'cute tiny squeaks and soft petal rustles'
+    });
+    CREATURES.petal_mammal = petalMammal;
+
+    const FLYARR = ['terbang keluar dari balik dedaunan di depan tangan lalu mengepakkan sayap dan hinggap di ujung jari', 'flies out from behind the foliage in front of the hand, flaps its wings, and lands on the fingertip'];
+    const WATERF = (o, L) => L === 0 ? `terbentuk dari ${o[0]}: benda itu berenang naik ke permukaan air, mengembangkan siripnya, lalu melompat ke ujung jari` : `forms from ${o[1]}: the object swims up to the water surface, spreads its fins, then leaps onto the fingertip`;
+    Object.assign(OBJECTS, { water_petal: ['gumpalan kelopak merah bergelombang yang hanyut di aliran air sungai jernih', 'a wavy clump of red petals drifting in clear river water'] });
+    Object.assign(OBJ_RAND, { water_petal: OBJECTS.water_petal });
+    const MOTIF = {
+      none: ['', ''],
+      sakura_chrys: [' Motif ornamen: bunga sakura merah muda pastel yang berubah menjadi krisan besar bertumpuk, dikelilingi ukiran awan dan sulur kertas bergradasi krem dan jingga.', ' Ornament motif: pastel pink sakura blossoms turning into large stacked chrysanthemums surrounded by carved paper clouds and vines in cream and orange gradients.'],
+      rose_pearl: [' Motif ornamen: mawar dan peoni krem berlapis, untaian mutiara, dan sulur renda berukir halus.', ' Ornament motif: layered cream roses and peonies, strings of pearls, and finely carved lace vines.'],
+      peacock_eye: [' Motif ornamen: bulu merak bermata dengan ujung sulur melingkar serta kelopak sukulen atau teratai berlapis.', ' Ornament motif: eyed peacock feathers with curling vine tips and layered succulent or lotus petals.'],
+      leaf_vein: [' Motif ornamen: pola urat daun dan jaring halus berlapis dengan krisan kecil dan sulur melingkar.', ' Ornament motif: layered leaf-vein and fine net patterns with small chrysanthemums and curling vines.']
+    };
+    const BLOOMX = {
+      behind: ['melipat sayap polos ke samping tubuh, lalu tiba-tiba dari balik tubuhnya muncul dan mengembang ratusan helai bulu dan kelopak berlapis-lapis membentuk kipas raksasa di belakangnya, sementara tubuh burungnya tetap sederhana; lapisan bulu memanjang ke bawah dan ke samping hingga menutupi hampir seluruh telapak tangan, lalu ornamen luar melebur menjadi lingkaran penuh bulu putih berujung urat halus yang mengelilingi tubuhnya secara simetris', 'folding its plain wings against its body, then suddenly hundreds of layered feathers and petals burst out from behind its body into a giant fan while the bird body itself stays simple; the feather layers extend downward and sideways to cover almost the whole palm, then the outer ornaments melt into a full ring of white veined feathers surrounding its body symmetrically'],
+      peacock: ['mengepakkan sayap lalu bulu merak panjang tumbuh dari punggungnya dan mahkota bulu merak muncul di kepala, sayap melebar menjadi sulur bermotif bulu merak, dadanya mekar menjadi tumpukan kelopak kertas, dan di belakang tubuhnya mengembang mandala merak raksasa yang simetris dari bulu merak berujung sulur serta kelopak sukulen atau teratai ukir kertas', 'flapping its wings as long peacock feathers grow from its back and a peacock-feather crown appears on its head, the wings spreading into peacock-patterned vines, its chest blooming into stacked paper petals, and a giant symmetrical peacock mandala expanding behind it from curl-tipped peacock feathers and carved paper succulent or lotus petals']
+    };
+    Object.assign(ENDINGS, { fullring: ['Di detik terakhir seluruh ornamen melebur menjadi lingkaran penuh bulu putih berujung urat halus yang mengelilingi tubuhnya secara simetris.', 'In the final second all ornaments melt into a full ring of white veined feathers surrounding its body symmetrically.'] });
+    const mkFixed = (nId, nEn, bId, bEn, sId, sEn) => Object.assign(mkHybrid(nId, nEn, '', ''), {
+      fixedColor: true, base_id_1: `seekor ${bId}`, base_id_2: `dua ekor kembar identik, masing-masing ${bId}`,
+      base_en_1: `a ${bEn}`, base_en_2: `two identical twin creatures, each a ${bEn}`,
+      sfx_indoor_id: sId, sfx_outdoor_id: sId, sfx_en: sEn
+    });
+    Object.assign(CREATURES, {
+      white_bird: mkFixed('Burung Putih Mungil', 'Tiny White Bird', 'burung mungil seukuran ibu jari berbulu putih bersih, mata bulat hitam, dan paruh pucat', 'thumb-sized tiny bird with clean white feathers, round black eyes, and a pale beak', 'kicauan halus burung mungil dan kepakan sayap lembut', 'delicate tiny bird chirps and soft wing flutters'),
+      jewel_bird: mkFixed('Burung Permata Metalik', 'Metallic Jewel Bird', 'burung mungil seukuran ibu jari berbulu hijau zamrud mengilap metalik dengan perut ungu tua dan bercak ungu cerah di pipi', 'thumb-sized tiny bird with glossy metallic emerald-green feathers, a deep purple belly, and bright purple cheek patches', 'kicauan halus burung mungil dan kepakan sayap lembut', 'delicate tiny bird chirps and soft wing flutters'),
+      yellow_bird: mkFixed('Burung Kuning Berjambul', 'Crested Yellow Bird', 'burung mungil seukuran ibu jari berbulu kuning cerah dengan jambul tinggi, mata bulat hitam, paruh merah muda pucat, dan kaki kecil merah muda', 'thumb-sized tiny bird with bright yellow feathers, a tall crest, round black eyes, a pale pink beak, and small pink feet', 'kicauan halus burung mungil dan kepakan sayap lembut', 'delicate tiny bird chirps and soft wing flutters'),
+      fish_dragon: mkFixed('Naga Air Mungil', 'Tiny Water Dragon', 'makhluk naga air mungil seukuran ibu jari menyerupai ikan cupang berwarna jingga-merah menyala dengan sirip bergerigi gradasi kuning, jingga, dan merah berujung putih, sepasang sungut tipis di wajah, mata bulat hitam kecil, dan kaki-kaki tipis jingga yang mencengkeram', 'thumb-sized tiny water dragon resembling a blazing orange-red betta fish with serrated fins graded yellow, orange and red with white edges, a pair of thin whiskers on its face, small round black eyes, and thin orange legs gripping', 'percikan air lembut dan cicit kecil yang lucu', 'soft water splashes and cute tiny squeaks')
+    });
+    Object.assign(HANDS, {
+      right_thumb_index: { noun_id: 'jari', noun_en: 'fingers', perch_id: 'ujung ibu jari dan telunjuk tangan KANAN asli dalam gambar', perch_en: 'the tips of the original RIGHT thumb and index finger in the image', pet_s1_id: 'Tangan KANAN tetap stabil teracung alami tanpa ada tangan kedua yang masuk.', pet_s1_en: 'The original RIGHT hand remains steady with no second hand entering the frame.', hasPet: false },
+      left_thumb_index: { noun_id: 'jari', noun_en: 'fingers', perch_id: 'ujung ibu jari dan telunjuk tangan KIRI asli dalam gambar', perch_en: 'the tips of the original LEFT thumb and index finger in the image', pet_s1_id: 'Tangan KIRI tetap stabil teracung alami tanpa ada tangan kedua yang masuk.', pet_s1_en: 'The original LEFT hand remains steady with no second hand entering the frame.', hasPet: false }
+    });
+    Object.assign(BASECOLORS, {
+      white_pure: ['putih bersih', 'clean pure white'], emerald_purple: ['hijau zamrud metalik dan ungu tua', 'metallic emerald green and deep purple'],
+      yellow_mono: ['kuning cerah senada', 'bright monochrome yellow'], orange_flame: ['jingga dan merah menyala', 'blazing orange and red']
+    });
+    Object.assign(PALETTES, {
+      cream_gold: { name_id: 'Krem Keemasan Monokrom', name_en: 'Monochrome Cream Gold', desc_id: 'krem keemasan, cokelat muda hangat, dan putih mutiara dalam satu keluarga warna senada', desc_en: 'cream gold, warm light brown, and pearl white in one harmonious color family' },
+      yellow_cream: { name_id: 'Kuning Pastel & Putih Krem', name_en: 'Pastel Yellow & Cream White', desc_id: 'kuning pastel cerah dan putih krem lembut dalam satu keluarga warna senada', desc_en: 'bright pastel yellow and soft cream white in one harmonious color family' },
+      emerald_peacock: { name_id: 'Zamrud, Toska & Ungu Metalik', name_en: 'Emerald, Teal & Metallic Purple', desc_id: 'hijau zamrud mengilap, biru toska, dan ungu metalik seperti bulu merak', desc_en: 'glossy emerald green, teal blue, and metallic purple like peacock feathers' },
+      orange_sakura: { name_id: 'Jingga Menyala, Kuning Emas & Sakura', name_en: 'Blazing Orange, Gold Yellow & Sakura Pink', desc_id: 'jingga menyala, kuning emas, merah, dan sakura merah muda pastel', desc_en: 'blazing orange, golden yellow, red, and pastel sakura pink' }
+    });
+
+    function pickDifferentKey(obj, currentKey) {
+      const keys = Object.keys(obj);
+      const filtered = keys.filter(k => k !== currentKey);
+      return filtered[Math.floor(Math.random() * filtered.length)];
+    }
+
+    function setLanguage(newLang) {
+      lang = newLang;
+      document.getElementById('btn-lang-id').className = lang === 'id'
+        ? 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white shadow'
+        : 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white';
+      document.getElementById('btn-lang-en').className = lang === 'en'
+        ? 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white shadow'
+        : 'px-3 py-1 rounded-md text-xs font-bold text-slate-400 hover:text-white';
+      applyI18n();
+      renderSavedList();
+      generatePrompts(false);
+    }
+
+    function selectDurationMode(mode) {
+      durationMode = mode;
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        btn.className = 'dur-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-300 text-xs font-bold transition text-center hover:border-emerald-500/50';
+      });
+      const activeBtn = document.getElementById('dur-' + mode);
+      if (activeBtn) {
+        activeBtn.className = 'dur-btn py-2 px-2 rounded-xl border border-emerald-400 bg-emerald-500/20 text-emerald-200 text-xs font-bold transition text-center shadow-md shadow-emerald-950/50';
+      }
+      generatePrompts(false);
+    }
+
+    function handleRandomSelect(type) {
+      if (type === 'creature') {
+        const val = document.getElementById('select-creature').value;
+        if (val === 'random') {
+          activeRoll.creatureKey = pickDifferentKey(CREATURES, activeRoll.creatureKey);
+        } else {
+          activeRoll.creatureKey = val;
+        }
+      } else if (type === 'palette') {
+        const val = document.getElementById('select-palette').value;
+        if (val === 'random') {
+          activeRoll.paletteKey = pickDifferentKey(PALETTES, activeRoll.paletteKey);
+        } else {
+          activeRoll.paletteKey = val;
+        }
+      }
+      generatePrompts(false);
+    }
+
+    function generatePrompts(forceReroll = false) {
+      if (forceReroll) ['select-origin', 'select-object', 'select-style', 'select-ending', 'select-bloom', 'select-action', 'select-bodyuse', 'select-motif'].forEach(id => { const el = document.getElementById(id); el.selectedIndex = Math.floor(Math.random() * el.options.length); });
+      const creatureSel = document.getElementById('select-creature').value;
+      const paletteSel = document.getElementById('select-palette').value;
+
+      if (creatureSel !== 'random') activeRoll.creatureKey = creatureSel;
+      else if (forceReroll) activeRoll.creatureKey = pickDifferentKey(CREATURES, activeRoll.creatureKey);
+
+      if (paletteSel !== 'random') activeRoll.paletteKey = paletteSel;
+      else if (forceReroll) activeRoll.paletteKey = pickDifferentKey(PALETTES, activeRoll.paletteKey);
+
+      const locKey = document.getElementById('select-location').value;
+      const handKey = document.getElementById('select-hand').value;
+      const countKey = document.getElementById('select-count').value;
+      const bloomKey = document.getElementById('select-bloom').value;
+      const voiceKey = document.getElementById('select-voice').value;
+      const originKey = document.getElementById('select-origin').value, objSel = document.getElementById('select-object').value, camKey = document.getElementById('select-camera').value, actKey = document.getElementById('select-action').value, bodyKey = document.getElementById('select-bodyuse').value, motifKey = document.getElementById('select-motif').value;
+      if (objSel === 'random' && (forceReroll || !activeRoll.objKey)) activeRoll.objKey = pickDifferentKey(OBJ_RAND, activeRoll.objKey);
+      const objKey = objSel === 'random' ? activeRoll.objKey : objSel;
+      const styleKey = document.getElementById('select-style').value, endKey = document.getElementById('select-ending').value;
+      document.getElementById('wrap-object').classList.toggle('hidden', originKey !== 'transform');
+
+      const c = CREATURES[activeRoll.creatureKey];
+      const p = PALETTES[activeRoll.paletteKey];
+      const l = LOCATIONS[locKey];
+      const h = HANDS[handKey];
+      const isTwin = countKey === 'twin';
+      const is3Stage = bloomKey !== 'classic_symmetrical', is5 = bloomKey === 'five_stage', is7 = bloomKey === 'seven_stage';
+
+      let creatureIntro = lang === 'id'
+        ? (isTwin ? c.base_id_2 : c.base_id_1)
+        : (isTwin ? c.base_en_2 : c.base_en_1);
+
+      let bloomDesc = lang === 'id'
+        ? (is3Stage ? c.bloom_3stage_id : c.bloom_classic_id)
+        : (is3Stage ? c.bloom_3stage_en : c.bloom_classic_en);
+
+      const L = lang === 'id' ? 0 : 1;
+      const PAPERIF = k => (styleKey === 'paper' ? PAPER[k] : '') + MOTIF[motifKey][k];
+      const baseSel = document.getElementById('select-base').value;
+      if (baseSel === 'random' && (forceReroll || !activeRoll.baseKey)) activeRoll.baseKey = pickDifferentKey(BASECOLORS, activeRoll.baseKey);
+      const baseKey = baseSel === 'random' ? activeRoll.baseKey : baseSel;
+      const bc = (baseKey === 'natural' || c.fixedColor) ? null : BASECOLORS[baseKey][L];
+      if (bc) {
+        creatureIntro = creatureIntro.replace(/polos alami|plain natural/g, L === 0 ? 'berwarna ' + bc : bc);
+      }
+      if (is5) bloomDesc = BLOOM5[L];
+      if (is7) bloomDesc = BLOOM7[L];
+      if (bloomKey === 'behind_fan') bloomDesc = BLOOMX.behind[L];
+      if (bloomKey === 'peacock_mandala') bloomDesc = BLOOMX.peacock[L];
+      bloomDesc += PAPERIF(L);
+      if (bc) bloomDesc += L === 0 ? ` Warna tubuhnya ikut berubah dari ${bc} menjadi palet warna baru.` : ` Its body color also shifts from ${bc} into the new palette.`;
+      const sfxCreature = lang === 'id'
+        ? (l.isIndoor ? c.sfx_indoor_id : c.sfx_outdoor_id)
+        : c.sfx_en;
+
+      const voiceDesc = lang === 'id'
+        ? (voiceKey === 'male'
+            ? 'Suara pria dewasa Indonesia di balik kamera (natural POV, terdengar kaget sekaligus takjub berbisik antusias)'
+            : 'Suara wanita dewasa Indonesia di balik kamera (natural POV, terdengar lembut, gemas, dan terkagum)')
+        : (voiceKey === 'male'
+            ? 'Natural off-screen adult male cameraman voice behind the camera (amazed, enthusiastic, conversational POV)'
+            : 'Natural off-screen adult female voice behind the camera (warm, delighted, and amazed POV)');
+
+      const isBetta = activeRoll.creatureKey === 'betta';
+      let arriveId = isBetta ? `muncul bersama tetes air bening dari ${l.hideout_id} dan mendarat lembut menempel di ${h.perch_id}` : `muncul dari ${l.hideout_id} dan melompat ringan mendarat di ${h.perch_id}`;
+      let arriveEn = isBetta ? `appears inside a crystal-clear water droplet from ${l.hideout_en} and settles gently onto ${h.perch_en}` : `emerges from ${l.hideout_en} and hops lightly onto ${h.perch_en}`;
+      if (originKey === 'transform' && !isBetta) {
+        const o = OBJECTS[objKey];
+        arriveId = `terbentuk dari ${o[0]} yang berada tepat di depan tangan pada gambar awal: benda itu melompat ke ${h.perch_id} lalu berubah wujud menjadi makhluk hidup`;
+        arriveEn = `forms from ${o[1]} located right in front of the hand in the initial image: the object leaps onto ${h.perch_en} and transforms into a living creature`;
+      }
+      if (originKey === 'fly' && !isBetta) { arriveId = FLYARR[0]; arriveEn = FLYARR[1]; }
+      if (originKey === 'transform' && objKey === 'water_petal' && !isBetta) { arriveId = WATERF(OBJECTS.water_petal, 0); arriveEn = WATERF(OBJECTS.water_petal, 1); }
+      const petId = isBetta ? h.pet_s1_id.replace(/mengelus(-elus)? pelan kepala( serta punggung)? mungilnya/, 'menyentuh sangat lembut tepi tetes air di dekatnya (tanpa memecah tetesan)') : h.pet_s1_id;
+      const petEn = isBetta ? h.pet_s1_en.replace(/strokes its tiny head( and back)?/, 'gently touches near the edge of the water droplet (without bursting it)') : h.pet_s1_en;
+      const scenes = [];
+
+      if (durationMode === '10_1') {
+        const o = OBJECTS[objKey], fd = FOOD[actKey], bu = BODYUSE[bodyKey];
+        const cl = bloomKey === 'behind_fan' ? BLOOMX.behind[L] : bloomKey === 'peacock_mandala' ? BLOOMX.peacock[L] : (L === 0 ? c.bloom_classic_id : c.bloom_classic_en);
+        const arr = originKey === 'fly' ? FLYARR[L] : (originKey === 'transform' && objKey === 'water_petal') ? WATERF(o, L) : originKey === 'transform'
+          ? (L === 0 ? `muncul dari ${o[0]} yang sudah berada di telapak tangan pada gambar awal: benda itu bergerak sendiri lalu berubah menjadi makhluk hidup` : `emerges from ${o[1]} already lying on the palm in the initial image: the object moves by itself and transforms into a living creature`)
+          : (L === 0 ? arriveId : arriveEn);
+        const act = L === 0
+          ? (fd ? `Tangan kedua masuk dari tepi layar membawa ${fd[0]}; makhluk berdiri tegak, memegangnya dengan kaki depan dan menggigitnya dengan lahap, lalu tangan kedua keluar bingkai (hanya satu tangan kedua dengan 5 jari normal).` : actKey === 'dance' ? `Makhluk itu berputar di atas telapak tangan lalu melompat-lompat kecil dan menari ceria (${c.dance_id}).` : `Makhluk itu ${c.lively_id}.`)
+          : (fd ? `A second hand enters from the frame edge holding ${fd[1]}; the creature stands upright, holds it with its front feet and bites into it eagerly, then the second hand leaves the frame (only one second hand with 5 normal fingers).` : actKey === 'dance' ? `The creature spins on the palm then hops and dances cheerfully (${c.dance_en}).` : `The creature is ${c.lively_en}.`);
+        const col = L === 0 ? (bc ? `sejak awal berwarna ${bc}` : c.fixedColor ? 'sejak awal dalam warna aslinya yang indah' : 'masih polos natural') : (bc ? `colored ${bc} from the start` : c.fixedColor ? 'in its own beautiful colors from the start' : 'still plain natural');
+        const shift = bc ? (L === 0 ? ` Warna tubuhnya ikut berubah dari ${bc} menjadi palet baru.` : ` Its body color also shifts from ${bc} into the new palette.`) : '';
+        const v10 = L === 0
+          ? `[VISUAL ONLY - 00:00 – 00:10 (10s) - Vertikal 9:16 POV Rekaman Kamera Asli Fotorealistis]\nWAJIB mempertahankan 100% rasio aspek 9:16, resolusi asli, latar belakang nyata, pencahayaan, dan posisi tangan asli persis seperti gambar awal (kamera 100% STATIS: DILARANG zoom-in, DILARANG zoom-out). Detik 0-3: langsung sejak detik pertama, tiba-tiba ${creatureIntro} (${col}) ${arr.replace('ujung jari', h.perch_id)}.${bu[0]} Detik 3-6: ${act} Detik 6-10: ${cl} dengan warna ${p.desc_id}.${PAPERIF(0)}${shift} Mulut tidak meniru ucapan manusia. Audio lingkungan: ${l.ambience_id} serta ${sfxCreature}.`
+          : `[VISUAL ONLY - 00:00 – 00:10 (10s) - Vertical 9:16 Photorealistic Real-Camera POV]\nSTRICTLY preserve 100% of the original 9:16 aspect ratio, native resolution, real background, lighting, and exact hand position from the initial frame (100% STATIC locked camera: NO zoom-in, NO zoom-out). Seconds 0-3: right from the very first second, suddenly ${creatureIntro} (${col}) ${arr.replace('the fingertip', h.perch_en)}.${bu[1]} Seconds 3-6: ${act} Seconds 6-10: ${cl} in ${p.desc_en}.${PAPERIF(1)}${shift} The mouth never lip-syncs human speech. Ambient audio: ${l.ambience_en} and ${sfxCreature}.`;
+        scenes.push({ num: 1, title: L === 0 ? 'Scene 1 (00:00 – 00:10) — Muncul, Beraksi & Mekar (Klip 10 Detik)' : 'Scene 1 (00:00 – 00:10) — Emerge, Act & Bloom (10s Clip)', badge: L === 0 ? 'Input: Last Frame Rekaman Aslimu (tangan sudah terbuka dengan benda/bunga)' : 'Input: Last Frame of Your Real Footage (hand already open with object/flower)', visual: v10, vo: '' });
+      } else if (durationMode === '20_2' || durationMode === '30_2') {
+        const secLabel = durationMode === '20_2' ? '00:00 – 00:10 (10s)' : '00:00 – 00:15 (15s)';
+        const secLabel2 = durationMode === '20_2' ? '00:10 – 00:20 (10s)' : '00:15 – 00:30 (15s)';
+
+        // SCENE 1
+        const s1Visual = lang === 'id'
+          ? `[VISUAL ONLY - ${secLabel} - Vertikal 9:16 POV Rekaman Kamera Asli Fotorealistis]\nWAJIB mempertahankan 100% rasio aspek 9:16, resolusi asli, ketajaman gambar, latar belakang nyata, pencahayaan kamera asli, tekstur kulit, dan posisi tangan asli persis seperti gambar awal (kamera 100% STATIS: DILARANG zoom-in, DILARANG zoom-out, DILARANG menggeser sudut kamera). Langsung sejak detik pertama: tiba-tiba ${creatureIntro} (masih polos natural belum mekar warna-warni) ${arriveId}. Di atas tangan asli tersebut, makhluk super lincah itu ${c.lively_id}. ${petId} (Catatan wajib: sepanjang Scene 1 ini bulu/kulitnya masih polos alami belum mekar besar, dan mulut tidak meniru ucapan manusia). Audio lingkungan: ${l.ambience_id} serta ${sfxCreature}.`
+          : `[VISUAL ONLY - ${secLabel} - Vertical 9:16 Photorealistic Real-Camera POV]\nSTRICTLY preserve 100% of the original 9:16 aspect ratio, native resolution, image sharpness, real background, natural camera lighting, skin texture, and exact hand position from the initial screenshot (100% STATIC locked camera: NO zoom-in, NO zoom-out, NO panning). From the very first second: suddenly ${creatureIntro} (still plain natural, un-bloomed) ${arriveEn}. Perched on the real hand, the lively creature is ${c.lively_en}. ${petEn} (Crucial rule: throughout Scene 1 its plumage/skin remains plain natural without blooming yet, and mouth never lip-syncs human speech). Ambient audio: ${l.ambience_en} and ${sfxCreature}.`;
+
+        const s1VO = lang === 'id'
+          ? `${voiceDesc}:\n"${isTwin ? 'Eh, eh, lihat tuh! Kok ada dua makhluk kecil kembar keluar dari situ?! Ya ampun, lucu banget, langsung nangkring di ' + h.noun_id + ' dong!' : 'Eh, eh, lihat tuh! Apa itu yang keluar dari situ?! Ya ampun, kecil banget, langsung lompat ke ' + h.noun_id + ' dong—lucu banget!'}"`
+          : `${voiceDesc}:\n"${isTwin ? 'Wait, wait—look! Two tiny twin creatures just came right out of there?! Oh my gosh, they hopped straight onto my ' + h.noun_en + ', how cute is that!' : 'Wait, wait—look! What just came out of there?! Oh my gosh, it is so tiny, it hopped right onto my ' + h.noun_en + '—so adorable!'}"`;
+
+        // SCENE 2 (CLIMAX)
+        const s2Visual = lang === 'id'
+          ? `[VISUAL ONLY - ${secLabel2} - Vertikal 9:16 POV Rekaman Kamera Asli Fotorealistis]\nMelanjutkan 100% mulus dari frame akhir Scene 1 dengan mempertahankan rasio aspek 9:16, resolusi asli, latar belakang nyata, pencahayaan, dan tangan asli yang stabil (kamera 100% STATIS: DILARANG zoom-in, DILARANG zoom-out, DILARANG menggeser kamera). Langsung sejak detik pertama: ${isTwin ? 'kedua makhluk mungil kembar di atas tangan asli itu kompak' : 'makhluk mungil di atas tangan asli itu'} mengepakkan diri penuh semangat lalu ${bloomDesc} dengan kombinasi warna ${p.desc_id}. Setelah mekar penuh, ${isTwin ? 'keduanya' : 'makhluk itu'} terus beraksi penuh energi dengan gerakan atraktif bergantian: ${c.dance_id} (semua gerakan tetap berada di atas tangan asli, tidak keluar bingkai); sesekali memiringkan kepala penuh pesona sambil menggoyangkan mahkota dan sayap/ekor indahnya berkilauan hingga detik terakhir tanpa pernah diam kaku (0% lip-sync). Audio lingkungan: ${l.ambience_id}, ${sfxCreature}, dan kilau kristal lembut.`
+          : `[VISUAL ONLY - ${secLabel2} - Vertical 9:16 Photorealistic Real-Camera POV]\nContinuing 100% seamlessly from the exact last frame of Scene 1 while preserving the 9:16 aspect ratio, native resolution, real background, lighting, and steady real hand (100% STATIC locked camera: NO zoom-in, NO zoom-out, NO panning). From the very first second: ${isTwin ? 'both twin miniature creatures on the real hand simultaneously' : 'the miniature creature on the real hand'} flutter excitedly and ${bloomDesc} in ${p.desc_en}. Once fully bloomed, ${isTwin ? 'both' : 'it'} keeps performing energetic crowd-pleasing moves in sequence: ${c.dance_en} (all movement stays on the real hand, never leaving the frame); occasionally tilting heads charmingly while shimmering its gorgeous crown and fan/wings until the final second without ever freezing stiff (0% lip-sync). Ambient audio: ${l.ambience_en}, ${sfxCreature}, and delicate crystalline shimmer.`;
+
+        const s2VO = lang === 'id'
+          ? `${voiceDesc}:\n"${is3Stage
+              ? (isTwin ? 'Coba tunjukkan pesona kalian... Wah, ' + c.vo_id + ' keluar! Lagi, sekali lagi dong! Gila, mahkota bunganya langsung mekar kembar dong! Keren banget!' : 'Coba tunjukkan pesonamu... Wah, ' + c.vo_id + ' keluar! Lagi, sekali lagi dong! Ya ampun, mahkota bunganya langsung mekar indah banget! Langka banget ini!')
+              : (isTwin ? 'Ya ampun, lihat warnanya langsung mekar kembar indah banget! Lucu dan menggemaskan banget lagi gerakannya, gila keren banget sih ini!' : 'Ya ampun, lihat warnanya langsung mekar indah banget! Lucu dan menggemaskan banget lagi gerakannya, gila keren banget sih ini!')}"`
+          : `${voiceDesc}:\n"${is3Stage
+              ? (isTwin ? 'Show me your charm... Whoa, ' + c.vo_en + ' came out! Look again, one more please! No way, twin 3D flower crowns just bloomed together! Incredible!' : 'Show me your charm... Whoa, ' + c.vo_en + ' came out! Look again, one more please! Oh my gosh, a 3D flower crown just bloomed right on my ' + h.noun_en + '! So rare!')
+              : (isTwin ? 'Oh my gosh, look at those colors blooming in sync! So vibrant, lively, and adorable—this is unbelievable!' : 'Oh my gosh, look at those colors blooming right on my hand! So vibrant, lively, and adorable—this is unbelievable!')}"`;
+
+        scenes.push(
+          { num: 1, title: lang === 'id' ? `Scene 1 (${secLabel}) — Muncul & Melompat ke Tangan Asli` : `Scene 1 (${secLabel}) — Sudden Emergence onto Real Hand`, badge: lang === 'id' ? 'Input: Last Frame Video Rekaman Aslimu (dari Google Flow)' : 'Input: Last Frame of Your Real Footage (from Google Flow)', visual: s1Visual, vo: s1VO },
+          { num: 2, title: lang === 'id' ? `Scene 2 (${secLabel2}) — Klimaks Mekar Warna-Warni Indah` : `Scene 2 (${secLabel2}) — Vibrant Bloom Climax`, badge: lang === 'id' ? 'Input: Last Frame Scene 1 (Google Flow)' : 'Input: Last Frame of Scene 1 (Google Flow)', visual: s2Visual, vo: s2VO }
+        );
+      } else {
+        // 30_3 MODE (3 SCENES x 10s)
+        const s1Visual = lang === 'id'
+          ? `[VISUAL ONLY - 00:00 – 00:10 (10s) - Vertikal 9:16 POV Rekaman Kamera Asli Fotorealistis]\nWAJIB mempertahankan 100% rasio aspek 9:16, resolusi asli, ketajaman gambar, latar belakang nyata, pencahayaan kamera asli, tekstur kulit, dan posisi tangan asli persis seperti gambar awal (kamera 100% STATIS: DILARANG zoom-in, DILARANG zoom-out). Langsung sejak detik pertama: tiba-tiba ${creatureIntro} (masih polos natural belum mekar warna-warni) ${arriveId}. Makhluk mungil itu menoleh-noleh penasaran dan ${c.lively_id}. Audio lingkungan: ${l.ambience_id} serta ${sfxCreature}.`
+          : `[VISUAL ONLY - 00:00 – 00:10 (10s) - Vertical 9:16 Photorealistic Real-Camera POV]\nSTRICTLY preserve 100% of the original 9:16 aspect ratio, native resolution, image sharpness, real background, natural camera lighting, skin texture, and exact hand position from the initial screenshot (100% STATIC locked camera: NO zoom-in, NO zoom-out). From the very first second: suddenly ${creatureIntro} (still plain natural, un-bloomed) ${arriveEn}. The tiny creature looks around curiously and is ${c.lively_en}. Ambient audio: ${l.ambience_en} and ${sfxCreature}.`;
+
+        const s1VO = lang === 'id'
+          ? `${voiceDesc}:\n"${isTwin ? 'Eh, eh, lihat tuh! Ada dua makhluk kecil kembar keluar dari situ dan langsung nangkring di ' + h.noun_id + ' dong!' : 'Eh, eh, lihat tuh! Ada makhluk kecil aneh keluar dari situ dan langsung nangkring di ' + h.noun_id + ' dong!'}"`
+          : `${voiceDesc}:\n"${isTwin ? 'Wait—look! Two tiny twin creatures just came out of there and perched right on my ' + h.noun_en + '!' : 'Wait—look! A tiny mysterious creature just came out of there and perched right on my ' + h.noun_en + '!'}"`;
+
+        const s2Action = h.hasPet
+          ? (lang === 'id'
+              ? `Tangan kedua masuk lembut dari tepi layar ${isBetta ? 'menyentuh lembut tepi tetes air di dekatnya sehingga' : 'mengelus pelan kepala mungilnya sehingga'} ${isTwin ? 'keduanya' : 'ia'} memejamkan mata nyaman sambil berjingkat lincah, lalu mulai memekarkan tahap awal sayap/sisik warna-warni (${p.desc_id}) sebelum tangan kedua mundur keluar bingkai.`
+              : `The second hand enters gently from the frame edge ${isBetta ? 'to gently touch near the water droplet edge so' : 'to stroke its tiny head softly so'} ${isTwin ? 'both' : 'it'} closes its eyes happily while bouncing briskly, then begins unfurling the initial colorful wing/scale layer (${p.desc_en}) before the second hand withdraws out of frame.`)
+          : (lang === 'id'
+              ? `Di atas tangan asli yang tetap stabil, ${isTwin ? 'kedua makhluk mungil kembar itu' : 'makhluk mungil itu'} ${c.lively_id} lalu mulai membuka lapisan pertama sayap/sisik warna-warni (${p.desc_id}) dengan penuh semangat.`
+              : `Perched on the steady real hand, ${isTwin ? 'both twin creatures' : 'the tiny creature'} is ${c.lively_en} and begins unfurling its first colorful wing/scale layer (${p.desc_en}) excitedly.`);
+
+        const s2Visual = lang === 'id'
+          ? `[VISUAL ONLY - 00:10 – 00:20 (10s) - Vertikal 9:16 POV Rekaman Kamera Asli Fotorealistis]\nMelanjutkan 100% mulus dari frame akhir Scene 1 dengan mempertahankan rasio aspek 9:16, resolusi asli, latar belakang nyata, dan tangan asli (kamera 100% STATIS: DILARANG zoom-in/zoom-out). Mulai persis dari pose frame awal, lalu langsung sejak detik pertama: ${s2Action} Audio lingkungan: ${l.ambience_id} dan ${sfxCreature}.`
+          : `[VISUAL ONLY - 00:10 – 00:20 (10s) - Vertical 9:16 Photorealistic Real-Camera POV]\nContinuing 100% seamlessly from the exact last frame of Scene 1 while preserving the 9:16 aspect ratio, native resolution, real background, and real hand (100% STATIC locked camera: NO zoom-in/zoom-out). Start exactly from the starting frame pose, then immediately from the first second: ${s2Action} Ambient audio: ${l.ambience_en} and ${sfxCreature}.`;
+
+        const s2VO = lang === 'id'
+          ? `${voiceDesc}:\n"Jinak banget lagi! Coba tunjukkan pesona${isTwin ? ' kalian' : 'mu'}... Wah, mulai keluar warna-warna indahnya dong! Lagi, sekali lagi dong!"`
+          : `${voiceDesc}:\n"So tame too! Show me your charm... Whoa, gorgeous colors are starting to appear! Look again, one more please!"`;
+
+        const s3Visual = lang === 'id'
+          ? `[VISUAL ONLY - 00:20 – 00:30 (10s) - Vertikal 9:16 POV Rekaman Kamera Asli Fotorealistis]\nMelanjutkan 100% mulus dari frame akhir Scene 2 dengan mempertahankan rasio aspek 9:16, resolusi asli, latar belakang nyata, dan tangan asli yang stabil (kamera 100% STATIS: DILARANG zoom-in/zoom-out). Mulai persis dari pose frame awal dengan lapisan pertama yang sudah terbuka di akhir Scene 2 (JANGAN mengulang transformasi dari awal), lalu sempurnakan sisanya hingga klimaks maksimal: ${isTwin ? 'kedua makhluk kembar itu kompak' : 'makhluk itu'} ${bloomDesc} dengan warna ${p.desc_id}, lalu terus beraksi penuh energi dengan gerakan atraktif bergantian: ${c.dance_id} (semua gerakan tetap berada di atas tangan asli, tidak keluar bingkai); sesekali memiringkan kepala penuh pesona sambil menggoyangkan mahkota serta kipas indahnya berkilauan hingga detik ke-30 (0% lip-sync). Audio lingkungan: ${l.ambience_id}, ${sfxCreature}, dan kilau kristal lembut.`
+          : `[VISUAL ONLY - 00:20 – 00:30 (10s) - Vertical 9:16 Photorealistic Real-Camera POV]\nContinuing 100% seamlessly from the exact last frame of Scene 2 while preserving the 9:16 aspect ratio, native resolution, real background, and steady real hand (100% STATIC locked camera: NO zoom-in/zoom-out). Start exactly from the starting frame with the first layer already open from the end of Scene 2 (do NOT restart the transformation), then complete the rest up to peak climax: ${isTwin ? 'both twin creatures simultaneously' : 'the creature'} ${bloomDesc} in ${p.desc_en}, keeping up energetic crowd-pleasing moves: ${c.dance_en} (all movement stays on the real hand, never leaving the frame); occasionally tilting heads charmingly while shimmering its crown and fan until second 30 (0% lip-sync). Ambient audio: ${l.ambience_en}, ${sfxCreature}, and delicate crystalline shimmer.`;
+
+        const s3VO = lang === 'id'
+          ? `${voiceDesc}:\n"Ya ampun, ${isTwin ? 'keduanya ' : ''}langsung mekar sempurna indah banget! Lucu dan menggemaskan banget lagi gerakannya, gila keren banget sih ini!"`
+          : `${voiceDesc}:\n"Oh my gosh, ${isTwin ? 'they' : 'it'} bloomed completely right in front of me! So vibrant, lively, and adorable—this is unbelievable!"`;
+
+        scenes.push(
+          { num: 1, title: lang === 'id' ? 'Scene 1 (00:00 – 00:10) — Muncul & Bertengger di Tangan' : 'Scene 1 (00:00 – 00:10) — Emergence onto Real Hand', badge: lang === 'id' ? 'Input: Last Frame Video Rekaman Aslimu (dari Google Flow)' : 'Input: Last Frame of Your Real Footage (from Google Flow)', visual: s1Visual, vo: s1VO },
+          { num: 2, title: lang === 'id' ? 'Scene 2 (00:10 – 00:20) — Interaksi & Mekar Tahap Awal' : 'Scene 2 (00:10 – 00:20) — Interaction & Initial Bloom', badge: lang === 'id' ? 'Input: Last Frame Scene 1 (Google Flow)' : 'Input: Last Frame of Scene 1 (Google Flow)', visual: s2Visual, vo: s2VO },
+          { num: 3, title: lang === 'id' ? 'Scene 3 (00:20 – 00:30) — Klimaks Mekar Penuh & Mahkota' : 'Scene 3 (00:20 – 00:30) — Full Climax Bloom & Crown', badge: lang === 'id' ? 'Input: Last Frame Scene 2 (Google Flow)' : 'Input: Last Frame of Scene 2 (Google Flow)', visual: s3Visual, vo: s3VO }
+        );
+      }
+
+      if (document.getElementById('select-vostyle').value === 'short' || durationMode === '10_1') {
+        const feedVO = actKey.startsWith('feed');
+        const SV = L === 0 ? { one: feedVO ? 'Halo, teman. Wah, lucu banget. Ya ampun, ini buat kamu.' : 'Halo, teman. Sini. Wah, lucu banget. Tunjukkan sesuatu... Luar biasa!', a: 'Halo, teman. Sini. Wah, lucu banget.', b2: 'Tunjukkan sesuatu... Luar biasa. Sekali lagi, teman. Wohoo, indah banget.', b3: 'Tunjukkan sesuatu... Wah, luar biasa.', c3: 'Sekali lagi, teman. Wohoo, indah banget.' }
+          : { one: feedVO ? 'Hello, friend. Wow, so cute. Oh my god, this is for you.' : 'Hello, friend. Come here. Wow, so cute. Show me something... Amazing!', a: 'Hello, friend. Come here. Wow. So cute.', b2: 'Show me something... Amazing. One more, friend. Wohoo, beautiful.', b3: 'Show me something... Wow, amazing.', c3: 'One more, friend. Wohoo, beautiful.' };
+        const seq = scenes.length === 1 ? [SV.one] : scenes.length === 3 ? [SV.a, SV.b3, SV.c3] : [SV.a, SV.b2];
+        scenes.forEach((sc, i) => { sc.vo = `${voiceDesc}:\n"${seq[i]}"`; });
+      }
+      if (bc) scenes.forEach(sc => { sc.visual = sc.visual
+        .replace('(masih polos natural belum mekar warna-warni)', `(sejak awal sudah berwarna ${bc}, belum mekar besar)`)
+        .replace('(still plain natural, un-bloomed)', `(already colored ${bc} from the start, not yet bloomed)`)
+        .replace('masih polos alami belum mekar besar', `berwarna dasar ${bc} dan belum mekar besar`)
+        .replace('remains plain natural without blooming yet', `keeps its ${bc} base color without blooming big yet`); });
+      if (!bc && c.fixedColor) scenes.forEach(sc => { sc.visual = sc.visual
+        .replace('(masih polos natural belum mekar warna-warni)', '(sejak awal sudah dalam warna aslinya yang indah, belum mekar besar)')
+        .replace('(still plain natural, un-bloomed)', '(already in its own beautiful colors from the start, not yet bloomed)')
+        .replace('masih polos alami belum mekar besar', 'dalam warna aslinya dan belum mekar besar')
+        .replace('remains plain natural without blooming yet', 'keeps its own colors without blooming big yet'); });
+      if (ENDINGS[endKey]) scenes[scenes.length - 1].visual += ' ' + ENDINGS[endKey][L];
+      scenes.forEach(sc => { sc.visual += (lang === 'id' ? RULES_ID : RULES_EN); });
+      if (camKey === 'pan_right') scenes.forEach(sc => { sc.visual = sc.visual
+        .replace(/\(kamera 100% STATIS:[^)]*\)/g, '(kamera handheld natural; sekitar detik ke-3 sampai ke-5 kamera bergeser pelan ke kanan memperlihatkan latar air terjun bertingkat di tengah hutan hijau yang asri, tangan dan makhluk tetap stabil di bingkai, tanpa zoom digital)')
+        .replace(/kamera 100% STATIS \([^)]*\)/g, 'kamera handheld natural yang bergeser pelan ke kanan memperlihatkan latar air terjun (tanpa zoom digital)')
+        .replace(/\(100% STATIC locked camera:[^)]*\)/g, '(natural handheld camera; around seconds 3 to 5 the camera pans slowly to the right revealing a tiered waterfall in a lush green forest, hand and creature stay stable in frame, no digital zoom)')
+        .replace(/100% STATIC camera \([^)]*\)/g, 'natural handheld camera panning slowly right to reveal a waterfall background (no digital zoom)'); });
+      if (camKey === 'follow') scenes.forEach(sc => { sc.visual = sc.visual
+        .replace(/\(kamera 100% STATIS:[^)]*\)/g, '(kamera handheld natural yang pelan ikut naik dan sedikit mundur mengikuti makhluk yang membesar, latar dan tangan tetap pada posisi semula, tanpa zoom digital)')
+        .replace(/kamera 100% STATIS \([^)]*\)/g, 'kamera handheld natural yang pelan ikut naik dan sedikit mundur (tanpa zoom digital)')
+        .replace(/\(100% STATIC locked camera:[^)]*\)/g, '(natural handheld camera that slowly tilts up and steps back slightly to follow the growing creature, background and hand stay in place, no digital zoom)')
+        .replace(/100% STATIC camera \([^)]*\)/g, 'natural handheld camera slowly tilting up and stepping back (no digital zoom)'); });
+
+      const srcKey = document.getElementById('select-source').value;
+      document.getElementById('wrap-scenery').classList.toggle('hidden', srcKey !== 'ai');
+      if (srcKey === 'ai') {
+        const extra = document.getElementById('input-scenery').value.replace(/[<>]/g, '').trim();
+        const LOC_IMG = {
+          auto_outdoor: ['area luar ruangan alami dengan tanaman, tanah, dan cahaya matahari lembut', 'a natural outdoor area with plants, soil, and soft sunlight'],
+          auto_indoor: ['sudut ruangan rumah yang tenang dengan lantai dan perabot sederhana', 'a quiet corner of a home interior with a floor and simple furniture'],
+          tree_hollow: ['batang pohon tua besar berkulit kasar berlumut dengan lubang gelap alami di tengahnya', 'a large old mossy tree trunk with a dark natural hollow in the middle'],
+          tree_roots: ['akar pohon tua besar yang menonjol dengan celah gelap di antaranya, tanah lembap dan lumut', 'large exposed old tree roots with a dark crevice between them, damp soil and moss'],
+          fish_pond: ['tepi kolam ikan dengan tanaman air, daun teratai, dan air jernih yang tenang', 'the edge of a fish pond with aquatic plants, lily pads, and calm clear water'],
+          river_stream: ['tepi sungai jernih dengan batu-batu kali basah berlumut dan celah gelap di antaranya', 'a clear riverbank with wet mossy river stones and a dark gap between them'],
+          soil_burrow: ['rerumputan kebun dengan lubang tanah kecil di antara akar rumput', 'garden grass with a small soil burrow among the grass roots'],
+          drain_gutter: ['tepi parit air bersih dengan celah beton lembap dan lumut tipis', 'the edge of a clean water ditch with a damp concrete crevice and thin moss'],
+          behind_leaves: ['semak daun hijau rimbun dengan cahaya lembut', 'a lush green leafy bush in soft light'],
+          flower_bush: ['rumpun bunga berwarna-warni di kebun', 'a colorful flower bush in a garden'],
+          potted_plant: ['pot tanaman dengan tanah dan daun hijau', 'a potted plant with soil and green leaves'],
+          under_table: ['lantai ruangan rumah dengan kolong gelap di bawah meja kayu', 'a home interior floor with a dark space under a wooden table']
+        };
+        const isAuto = locKey.startsWith('auto');
+        const locI = (isAuto && extra) ? extra : LOC_IMG[locKey][0];
+        const locE = (isAuto && extra) ? extra : LOC_IMG[locKey][1];
+        const sideI = handKey.startsWith('right') ? 'KANAN' : 'KIRI', sideE = handKey.startsWith('right') ? 'RIGHT' : 'LEFT';
+        const isIdx = handKey.includes('index');
+        const poseI = isIdx ? `satu jari telunjuk ${sideI} terulur lurus ke depan dengan jari lainnya terlipat santai` : `telapak tangan ${sideI} terbuka rata menghadap ke atas dan stabil`;
+        const poseE = isIdx ? `a single ${sideE} index finger extended straight forward with the other fingers loosely curled` : `an open ${sideE} palm held flat facing upward`;
+        const dropI = isBetta ? ` Tampak setetes air bening berukuran besar menempel di ${isIdx ? 'ujung jari' : 'telapak tangan'}.` : '';
+        const dropE = isBetta ? ` A large clear water droplet rests on the ${isIdx ? 'fingertip' : 'palm'}.` : '';
+        let img = lang === 'id'
+          ? `[PROMPT GAMBAR - FRAME AWAL SCENE 1 - Rasio 9:16 Vertikal - Foto POV Orang Pertama Fotorealistis]\nFoto smartphone sudut pandang orang pertama (POV) dari kamera belakang, rasio 9:16 vertikal. Terlihat ${poseI} milik orang yang memegang kamera, terulur natural di depan lensa, dengan latar ${locI}. Ada celah atau titik gelap kecil yang jelas terlihat tepat di depan tangan sebagai tempat persembunyian.${dropI} TIDAK ADA hewan atau makhluk apa pun di frame ini. Hanya satu tangan ${sideI} yang terlihat, tangan kedua tidak ada. Kulit tangan natural dengan pori dan garis halus; anatomi normal dengan tepat 5 jari, tanpa jari ekstra atau menyatu. Pencahayaan alami ${l.isIndoor ? 'dalam ruangan' : 'luar ruangan'}, tajam, kedalaman bidang tipis, tanpa teks dan watermark.\nNEGATIVE: jari ekstra, tangan kartun, ilustrasi, hewan terlihat, teks, watermark, blur parah, proporsi tangan aneh.`
+          : `[IMAGE PROMPT - SCENE 1 INITIAL FRAME - Vertical 9:16 - Photorealistic First-Person POV Photo]\nFirst-person smartphone POV photo from the rear camera, vertical 9:16. The camera holder's ${poseE} reaches naturally in front of the lens, against a background of ${locE}. A small dark gap or hiding spot is clearly visible right in front of the hand.${dropE} NO animal or creature anywhere in this frame. Only one ${sideE} hand is visible, no second hand. Natural skin with pores and fine lines; normal anatomy with exactly 5 fingers, no extra or fused fingers. Natural ${l.isIndoor ? 'indoor' : 'outdoor'} lighting, sharp focus, shallow depth of field, no text, no watermark.\nNEGATIVE: extra fingers, cartoon hand, illustration, visible animal, text, watermark, heavy blur, odd hand proportions.`;
+        if (originKey === 'transform') {
+          const o = OBJECTS[objKey];
+          img = img.replace('Ada celah atau titik gelap kecil yang jelas terlihat tepat di depan tangan sebagai tempat persembunyian.', `Terlihat ${objKey === 'auto' ? 'satu benda kecil biasa (daun, potongan kertas, atau plastik)' : o[0]} berada tepat di depan tangan.`).replace('A small dark gap or hiding spot is clearly visible right in front of the hand.', `Right in front of the hand lies ${objKey === 'auto' ? 'a small ordinary object (a leaf, paper scrap, or plastic piece)' : o[1]}.`);
+        }
+        scenes[0].badge = lang === 'id' ? 'Input: Frame Awal dari Prompt Gambar Scene 0 (Full AI)' : 'Input: Initial Frame from Scene 0 Image Prompt (Full AI)';
+        scenes.unshift({ num: 0, title: lang === 'id' ? 'Scene 0 — Frame Awal (Prompt Gambar AI, bukan video)' : 'Scene 0 — Initial Frame (AI Image Prompt, not video)', badge: lang === 'id' ? 'Generate sebagai GAMBAR dulu, lalu jadikan frame awal Scene 1' : 'Generate as an IMAGE first, then use as the Scene 1 initial frame', visual: img, vo: '' });
+      }
+
+      // ---- Caption otomatis
+      const LS = {
+        auto_outdoor:['alam sekitar','the surroundings'], auto_indoor:['sudut rumah','a corner of the house'], tree_hollow:['lubang pohon','a tree hollow'],
+        tree_roots:['akar pohon','the tree roots'], fish_pond:['tepi kolam','the pond edge'], river_stream:['tepi sungai','the riverbank'],
+        soil_burrow:['lubang tanah','a soil burrow'], drain_gutter:['tepi selokan','a drain'], under_table:['kolong meja','under a table'], behind_leaves:['semak daun','a leafy bush'], flower_bush:['rumpun bunga','a flower bush'], potted_plant:['pot tanaman','a potted plant']
+      }[locKey];
+      const CT = { white_bird:['#burungputih','#whitebird'], jewel_bird:['#burungpermata','#jewelbird'], yellow_bird:['#burungkuning','#yellowbird'], fish_dragon:['#nagaair','#waterdragon'], petal_mammal:['#makhlukkelopak','#petalcreature'], panda_bird:['#pandabird','#tinypanda'], tiger_bird:['#tigerbird','#tinytiger'], fox_bird:['#foxbird','#tinyfox'], dragon_bird:['#dragonbird','#tinydragon'], bird:['#burungmini','#tinybird'], squirrel:['#tupaiterbang','#flyingsquirrel'], chameleon:['#bunglon','#chameleon'], chick:['#anakayam','#babychick'], kitten:['#anakkucing','#kitten'], owl:['#burunghantu','#owlet'], betta:['#ikancupang','#bettafish'] }[activeRoll.creatureKey];
+      const isId = lang === 'id';
+      const buildCap = (isId) => {
+      const capTitle = isId
+        ? `${isTwin ? '2 ' : ''}${c.name_id.replace(/ \(.*\)/, '')} Muncul dari ${LS[0]}, Lalu Berubah Jadi Makhluk Fantasi! ✨`
+        : `${isTwin ? '2 ' : 'A '}${c.name_en.replace(/ \(.*\)/, '')} Popped Out of ${LS[1]} and Turned Into a Fantasy Creature! ✨`;
+      const capDesc = isId
+        ? `Lagi jalan-jalan dekat ${LS[0]}, tiba-tiba ${isTwin ? 'dua ' : ''}${c.name_id.replace(/ \(.*\)/, '').toLowerCase()} kecil ${isBetta ? 'muncul dan menempel' : 'keluar dan hinggap'} di ${h.noun_id}ku. Awalnya biasa saja, tapi sedetik kemudian ${isTwin ? 'keduanya' : 'ia'} mekar dengan warna ${p.name_id}, lengkap dengan ${c.vo_id}! 😍 Gerakannya lincah dan lucu banget. Menurut kalian, dipelihara atau dilepas lagi? 👇\n(Konten dibuat dengan bantuan AI)`
+        : `Exploring ${LS[1]} when ${isTwin ? 'two ' : 'a '}${c.name_en.replace(/ \(.*\)/, '').toLowerCase()}${isTwin ? 's' : ''} ${isBetta ? 'appeared and settled' : 'popped out and perched'} on my ${h.noun_en}. At first it looked ordinary, then ${isTwin ? 'both' : 'it'} bloomed in ${p.name_en} colors, complete with ${c.vo_en}! 😍 So lively and adorable. Would you keep it or let it go? 👇\n(AI-generated content)`;
+        return { capTitle, capDesc };
+      };
+      const cI = buildCap(true), cE = buildCap(false);
+      const capTitle = isId ? cI.capTitle + '\n' + cE.capTitle : cE.capTitle;
+      const capDesc = isId ? cI.capDesc + '\n\n' + cE.capDesc : cE.capDesc;
+      const capTags = isId ? [CT[0], CT[1], '#hewanmungil', '#fantasy', '#aivideo', '#fyp', '#satisfying', '#cute', '#fantasycreature', '#viral'] : [CT[1], '#tinyanimals', '#fantasy', '#aivideo', '#fyp', '#satisfying', '#cute', '#fantasycreature', '#viral'];
+      currentCaption = { title: capTitle, desc: capDesc, tags: capTags.join(' ') };
+      const capBlock = (label, key, text) => `<div class="space-y-1.5"><div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-pink-300">${label}</span><button onclick="copyCaption('${key}')" class="text-[11px] font-bold text-pink-300 hover:text-pink-200 underline">${isId ? 'Salin' : 'Copy'}</button></div><div class="rounded-xl bg-pink-950/20 border border-pink-500/25 p-3 text-xs text-pink-50 leading-relaxed whitespace-pre-wrap select-all">${text}</div></div>`;
+      document.getElementById('caption-container').innerHTML = `<article class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl"><div class="flex items-center justify-between border-b border-slate-800 pb-3"><h3 class="text-sm sm:text-base font-extrabold text-white">${isId ? '📝 Caption, Judul & Hashtag Otomatis' : '📝 Auto Caption, Title & Hashtags'}</h3><button onclick="copyCaption('all')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 text-xs font-bold text-white shadow-md">${isId ? 'Salin Semua' : 'Copy All'}</button></div>${capBlock(isId ? 'Judul' : 'Title', 'title', capTitle)}${capBlock(isId ? 'Deskripsi / Caption' : 'Description / Caption', 'desc', capDesc)}${capBlock('Hashtag', 'tags', capTags.join(' '))}</article>`;
+
+      currentGenerated = scenes;
+
+      // Update Header Summary
+      const countText = lang === 'id' ? (isTwin ? '2 Ekor Kembar (Twin)' : '1 Ekor Tunggal') : (isTwin ? 'Twin Pair (2)' : 'Single (1)');
+      const cName = lang === 'id' ? c.name_id : c.name_en;
+      const pName = lang === 'id' ? p.name_id : p.name_en;
+      document.getElementById('concept-headline').textContent = `${countText} • ${cName} (${pName})`;
+      document.getElementById('concept-subline').textContent = lang === 'id'
+        ? `${bloomKey === 'behind_fan' ? 'Mekar Mendadak dari Balik Tubuh' : bloomKey === 'peacock_mandala' ? 'Mandala Merak Raksasa' : is7 ? 'Mekar 7 Tahap + 2x Kuncup' : is5 ? 'Mekar 5 Tahap + Kuncup di Tengah' : (is3Stage ? 'Mekar Bertingkat 3 Lapis + Mahkota Bunga' : 'Mekar Klasik 1 Lapis Simetris')} • ${camKey === "static" ? "Kamera 100% Statis" : (camKey === "pan_right" ? "Kamera Bergeser ke Kanan" : "Kamera Handheld Ikut Naik")} • 0% Risiko Lip-Sync`
+        : `${bloomKey === 'behind_fan' ? 'Sudden Bloom from Behind + White Feather Ring' : bloomKey === 'peacock_mandala' ? 'Giant Peacock Mandala' : is7 ? '7-Stage Bloom + 2 Folds' : is5 ? '5-Stage Bloom + Mid-Fold' : (is3Stage ? '3-Stage Layered Bloom + Floral Crown' : 'Classic 1-Stage Symmetrical Bloom')} • ${camKey === "static" ? "100% Static Camera" : (camKey === "pan_right" ? "Camera Pans Right" : "Handheld Follow Camera")} • 0% Lip-Sync Risk`;
+
+      // Render Scene Cards
+      const container = document.getElementById('scenes-container');
+      container.innerHTML = scenes.map((sc, idx) => `
+        <article class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-1">
+                ${sc.badge}
+              </span>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">${sc.title}</h3>
+            </div>
+            <button onclick="copySceneVisual(${idx})" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-bold text-white shadow-md transition flex items-center gap-1.5">
+              <span>🎬</span>
+              <span>${lang === 'id' ? 'Salin Visual Saja (0% Lip-Sync)' : 'Copy Visual Only (0% Lip-Sync)'}</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">${lang === 'id' ? 'Prompt Gerakan Video AI' : 'AI Video Motion Prompt'}</span>
+              <span class="text-[10px] text-slate-400">Paste ke Google Flow / Veo</span>
+            </div>
+            <div class="prompt-box rounded-xl p-3 text-xs text-slate-200 leading-relaxed whitespace-pre-wrap select-all">${sc.visual}</div>
+          </div>
+
+${sc.vo ? `          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">${lang === 'id' ? '🎙️ Naskah Voiceover (Rekam Suara / TTS Terpisah)' : '🎙️ Voiceover Script (Record / Separate TTS)'}</span>
+              <button onclick="copySceneVO(${idx})" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline">
+                ${lang === 'id' ? 'Salin Naskah VO' : 'Copy VO Script'}
+              </button>
+            </div>
+            <div class="rounded-xl bg-amber-950/25 border border-amber-500/25 p-3 text-xs text-amber-100 leading-relaxed whitespace-pre-wrap select-all">${sc.vo}</div>
+          </div>
+` : ''}
+        </article>
+      `).join('');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => showToast(lang === 'id' ? 'Gagal menyalin, izinkan akses clipboard' : 'Copy failed, allow clipboard access'));
+    }
+
+    function copyCaption(key) {
+      const t = key === 'all' ? `${currentCaption.title}\n\n${currentCaption.desc}\n\n${currentCaption.tags}` : currentCaption[key];
+      copyText(t, lang === 'id' ? 'Caption tersalin!' : 'Caption copied!');
+    }
+
+    function copySceneVisual(idx) {
+      copyText(currentGenerated[idx].visual, lang === 'id' ? `Visual Scene ${currentGenerated[idx].num} tersalin!` : `Scene ${currentGenerated[idx].num} visual prompt copied!`);
+    }
+
+    function copySceneVO(idx) {
+      copyText(currentGenerated[idx].vo, lang === 'id' ? `Naskah VO Scene ${idx + 1} tersalin!` : `Scene ${idx + 1} VO script copied!`);
+    }
+
+    function copyAllPrompts() {
+      const headline = document.getElementById('concept-headline').textContent;
+      const body = currentGenerated.map(sc => `=== ${sc.title} ===\n${sc.visual}\n\n${sc.vo}`).join('\n\n----------------------------------------\n\n');
+      copyText(`${getBrand()} — ${getSeries()}\n${headline}\n\n${body}`, lang === 'id' ? 'Semua scene & naskah VO tersalin!' : 'All scenes & VO scripts copied!');
+    }
+
+    function saveCurrentPromptSet() {
+      const headline = document.getElementById('concept-headline').textContent;
+      const fullText = currentGenerated.map(sc => `=== ${sc.title} ===\n${sc.visual}\n\n${sc.vo}`).join('\n\n');
+      savedSets.unshift({ id: Date.now(), title: headline, content: fullText });
+      if (savedSets.length > 15) savedSets.pop();
+      localStorage.setItem('abs_realpov_v2_saved', JSON.stringify(savedSets));
+      renderSavedList();
+      showToast(lang === 'id' ? 'Konsep tersimpan di arsip!' : 'Concept saved to archive!');
+    }
+
+    function deleteSaved(id) {
+      savedSets = savedSets.filter(item => item.id !== id);
+      localStorage.setItem('abs_realpov_v2_saved', JSON.stringify(savedSets));
+      renderSavedList();
+    }
+
+    function renderSavedList() {
+      const list = document.getElementById('saved-list');
+      if (!savedSets.length) {
+        list.innerHTML = `<p class="text-[11px] text-slate-500 italic">${lang === 'id' ? 'Belum ada prompt tersimpan. Klik "+ Simpan" untuk menyimpan kombinasi favoritmu.' : 'No saved prompts yet.'}</p>`;
+        return;
+      }
+      list.innerHTML = savedSets.map(item => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-2">
+          <span class="truncate text-[11px] font-medium text-slate-200">${esc(item.title)}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="copySaved(${item.id})" class="text-[10px] font-bold text-emerald-400 hover:underline">${lang === 'id' ? 'Salin' : 'Copy'}</button>
+            <button onclick="deleteSaved(${item.id})" class="text-[10px] font-bold text-rose-400 hover:underline">${lang === 'id' ? 'Hapus' : 'Delete'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copySaved(id) {
+      const found = savedSets.find(i => i.id === id);
+      if (found) copyText(found.content, lang === 'id' ? 'Arsip prompt tersalin!' : 'Saved prompt copied!');
+    }
+
+    function exportSavedTxt() {
+      if (!savedSets.length) {
+        saveCurrentPromptSet();
+      }
+      const txt = savedSets.map(s => `*** ${s.title} ***\n\n${s.content}`).join('\n\n========================================\n\n');
+      const blob = new Blob([`${getBrand()} — ${getSeries()}\n\n${txt}`], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Tiny_Forest_Wonders_Prompts.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ===== UI i18n (ID/EN) =====
+    const RULES_ID = ' ATURAN WAJIB: kamera 100% STATIS (DILARANG zoom-in, zoom-out, menggeser kamera); jumlah jari dan bentuk tangan asli tidak berubah; 0% lip-sync, mulut tidak meniru ucapan manusia.';
+    const RULES_EN = ' MANDATORY RULES: 100% STATIC camera (NO zoom-in, NO zoom-out, NO panning); the real hand keeps its exact shape and finger count; 0% lip-sync, the mouth never mimics human speech.';
+    const esc = t => String(t).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const UI_EN = {
+      '#lbl-reroll':'Reroll Idea',
+      '#lbl-config-title':'⚙️ Real-POV Hybrid Settings',
+      '#lbl-config-title + span':'9:16 Vertical • Last-Frame Flow',
+      '#lbl-source':'0. Scene 1 Initial Frame Source',
+      '#lbl-scenery':'Extra location description (optional, used for Auto Indoor/Outdoor)',
+      '#lbl-duration':'1. Total Duration & Scene Structure',
+      '#lbl-location':'2. Real Hand Footage Location (Initial Frame)',
+      '#lbl-hand':'3. Real Hand Position & Perch Style',
+      '#hand-reminder':'⚠️ The hand choice must match the hand in your initial frame.',
+      '#lbl-count':'4a. Number of Creatures',
+      '#lbl-creature':'4b. Tiny Quirky & Cute Creature',
+      '#lbl-bloom-style':'5. Climax Bloom Style (Scene 2 / Scene 3)',
+      '#lbl-palette':'6. Beautiful Color Theme & Ornaments',
+      '#lbl-voice':'7. Narrator Voice (VO Script)',
+      '#tip-title':'🎬 Golden Anti-Scale-Shift Workflow (Google Flow):',
+      '#tip-list':'<li>Record your real hand with the <b>rear camera</b> at the real location.</li><li>Upload the real footage to <b>Google Flow</b> and take the <b>Last Frame</b> there (do not screenshot manually in CapCut, so the scale stays 100% identical).</li><li>Use <b>Copy Visual Only (0% Lip-Sync)</b> to generate the AI video, then paste the <b>VO Script</b> when editing.</li>',
+      '#lbl-saved-title':'💾 Saved Prompt Archive',
+      '#lbl-copy-all':'Copy All Scenes',
+      '#dur-20_2':'20 Seconds<br><span class="text-[10px] font-normal opacity-80">2 Scenes (10s+10s)</span>',
+      '#dur-30_2':'30 Seconds<br><span class="text-[10px] font-normal opacity-80">2 Scenes (15s+15s)</span>',
+      '#dur-30_3':'30 Seconds<br><span class="text-[10px] font-normal opacity-80">3 Scenes (10s×3)</span>',
+      'button[onclick="saveCurrentPromptSet()"]':'+ Save'
+    };
+    const OPT_EN = {
+      'select-location': {
+        auto_outdoor:'🎯 Auto Match Initial Image (Outdoor)', auto_indoor:'🎯 Auto Match Initial Image (Indoor)',
+        tree_hollow:'🌳 Tree Trunk Hollow (Outdoor)', tree_roots:'🌿 Tree Root Crevice (Outdoor)', fish_pond:'🐟 Fish Pond Edge (Water & Plants)',
+        river_stream:'🏞️ Riverbank / River Stones (Flowing Water)', soil_burrow:'🕳️ Soil Burrow / Garden Grass', drain_gutter:'💧 Drain / Water Ditch Edge',
+        under_table:'🏠 Under Table / Behind Objects (Quiet Indoor)' },
+      'select-hand': {
+        right_index_only:'☝️ RIGHT Index Finger (No Petting — Viral Style)', right_index_pet:'☝️ RIGHT Index Finger + LEFT Hand Petting',
+        left_index_only:'☝️ LEFT Index Finger (No Petting)', left_index_pet:'☝️ LEFT Index Finger + RIGHT Hand Petting',
+        right_palm_pet:'🖐️ RIGHT Palm + LEFT Hand Petting', right_palm_only:'🖐️ RIGHT Palm Only (No Petting)',
+        left_palm_pet:'🖐️ LEFT Palm + RIGHT Hand Petting', left_palm_only:'🖐️ LEFT Palm Only (No Petting)' },
+      'select-source': { real:'🎥 From Real Footage (Google Flow Last Frame)', ai:'🤖 Full AI: Generate Initial Frame from Image Prompt' },
+      'select-count': { single:'1️⃣ 1 Creature (Single)', twin:'2️⃣ 2 Identical Twins' },
+      'select-creature': {
+        random:'🎲 Random Viral Surprise (Auto-Mix)', bird:'🐦 Mini Fantasy Bird (Wings & Tail)', squirrel:'🐿️ Mini Flying Squirrel (Butterfly Wings)',
+        chameleon:'🦎 Mini Chameleon (Scales & Peacock Tail)', chick:'🐤 Mini Cotton Chick (Feathers & Fan)', kitten:'🐱 Mini Kitten (Heart Peacock Tail)',
+        owl:'🦉 Mini Owlet (Crown & Wings)', betta:'🐠 Mini Betta Fish (Mandala Fins)' },
+      'select-bloom': { three_stage_floral:'👑 3-Tier Bloom + Floral Crown & Jewels (Viral)', classic_symmetrical:'🦚 Classic 1-Tier Symmetrical Bloom (Grand Wings / Tail)' },
+      'select-palette': {
+        random:'🎲 Random Viral Colors (High Contrast)', sakura_gold:'🌸 Sakura Pink, Gold & Pearl', peacock_emerald:'🦚 Emerald Green, Sapphire Blue & Peacock Gold',
+        ruby_sunset:'🌺 Ruby Red, Sunset Orange & Hibiscus', crystal_aurora:'💎 Crystal Ice Blue, Aurora Violet & Silver', rainbow_monarch:'🦋 Rainbow Monarch Butterfly & Wildflowers' },
+      'select-voice': { male:'👨 Enthusiastic & Amazed Adult Male (Natural POV)', female:'👩 Warm, Friendly & Amazed Adult Female (Natural POV)' }
+    };
+    Object.assign(UI_EN, {'#lbl-base':'4c. Creature Base Color in Scene 1 (before blooming)','#lbl-origin':'3b. How the Creature Appears','#lbl-object':'3c. Object That Transforms','#lbl-style':'5b. Ornament Visual Style','#lbl-ending':'5c. Final Surprise'});
+    Object.assign(OPT_EN['select-location'], {behind_leaves:'🍃 Behind Leafy Bush', flower_bush:'🌸 Behind Flower Bush', potted_plant:'🪴 Behind / Inside Potted Plant'});
+    Object.assign(OPT_EN['select-creature'], {panda_bird:'🐼 Panda-Bird Hybrid', tiger_bird:'🐯 Tiger-Bird Hybrid', fox_bird:'🦊 Fox-Bird Hybrid', dragon_bird:'🐲 Tiny Dragon-Bird'});
+    Object.assign(OPT_EN['select-palette'], {christmas:'🎄 Christmas: Red, Pine Green & Snow Gold', halloween:'🎃 Halloween: Pumpkin Orange, Midnight Purple & Neon Green', valentine:'💖 Valentine: Rose Red, Pink & Pearl', galaxy:'🌌 Galaxy: Nebula Purple, Cosmic Blue & Silver', neon_mandala:'🔮 Neon Mandala: Red, Purple & Neon Green'});
+    Object.assign(OPT_EN['select-bloom'], {five_stage:'🌀 5-Stage Bloom + Mid-Fold (Viral 22s Pattern)'});
+    Object.assign(OPT_EN, {
+      'select-base': {random:'🎲 Random Eye-Catching Base Color (Recommended)', red_black:'🔴 Red + Black', blue_white:'🔵 Blue + White', green_yellow:'🟢 Green + Yellow', orange_black:'🟠 Orange + Black', purple_white:'🟣 Purple + White', natural:'🪶 Plain Natural (no special color)'},
+      'select-origin': {emerge:'🌳 Emerges from behind tree / flower / pot / bush', transform:'✨ A nearby object transforms into the creature'},
+      'select-object': {auto:'🎯 Auto: the object the finger points at', leaf:'🍃 Small leaf', paper:'📄 Paper scrap / white label', plastic:'🍬 Plastic scrap / candy wrapper', petal:'🌸 Petal / flower bud', pebble:'🪨 Small pebble'},
+      'select-style': {real:'🪶 Realistic Feathers & Flowers', paper:'✂️ 3D Papercraft (Paper-cut)'},
+      'select-ending': {none:'— No surprise', sneeze:'🤧 Sneeze, petals scatter', loop:'🔁 Fold back (loop)', wink:'😉 Look at camera & blink'}
+    });
+    Object.assign(UI_EN, {'#lbl-camera':'5d. Camera Movement','#lbl-vostyle':'7b. VO Dialogue Style'});
+    Object.assign(OPT_EN['select-bloom'], {seven_stage:'🌀🌀 7-Stage Bloom + 2 Folds (Latest Viral Pattern)'});
+    Object.assign(OPT_EN['select-palette'], {pastel_cyan:'🩵 Pastel Pink, Cyan Blue & Yellow-Green', turquoise_gold:'🌊 Turquoise, Gold & Cream White', fuchsia_lime:'🌺 Fuchsia, Lime Green & Bright Yellow', lavender_mint:'💐 Lavender, Mint & Light Silver'});
+    Object.assign(OPT_EN['select-object'], {random:'🎲 Random Object (Varied)', plant_tag:'🏷️ Plastic plant tag (in pot soil)', twig:'🌿 Small dry twig', dry_leaf:'🍂 Small dry leaf', seed:'🌰 Small seed', bottle_cap:'🧴 Plastic bottle cap', button:'🔘 Small button', straw:'🥤 Piece of straw', thread:'🧶 Thread / cotton tuft'});
+    Object.assign(OPT_EN['select-base'], {pink_cyan:'🩷 Pastel Pink + Neon Cyan', gold_teal:'🟡 Gold + Teal', red_white:'❤️ Red + White', yellow_blue:'💛 Bright Yellow + Blue', magenta_lime:'💜 Magenta + Lime Green', rainbow:'🌈 Rainbow Gradient'});
+    Object.assign(OPT_EN, {'select-camera': {static:'📌 Static (safe scale, recommended)', follow:'🎥 Handheld tilting up & stepping back slightly'}, 'select-vostyle': {short:'⚡ Short viral style (Hello friend… One more)', long:'💬 Long & expressive (old version)'}});
+    Object.assign(UI_EN, {'#lbl-action':'6b. Mid Action (10s Mode)','#lbl-bodyuse':'3d. Flower Becomes Body Part','#dur-10_1':'10 Seconds<br><span class="text-[10px] font-normal opacity-80">1 Scene (Short Clip)</span>'});
+    Object.assign(OPT_EN['select-creature'], {petal_mammal:'🌸 Petal Mammal Sprite (ears & antennae)'});
+    Object.assign(OPT_EN['select-object'], {butterfly_pea:'💙 Blue butterfly pea flower', yellow_petal:'💛 Yellow flower petals', frangipani:'🤍 White frangipani flower', jasmine:'🌼 White jasmine buds'});
+    Object.assign(OPT_EN['select-ending'], {spray:'💦 Turns around & sprays the lens (water + pollen)', relax:'😌 Sits relaxed on its petal tail'});
+    Object.assign(OPT_EN, {'select-action': {dance:'💃 Spins & dances cheerfully', feed_watermelon:'🍉 Fed watermelon (second hand)', feed_strawberry:'🍓 Fed a strawberry (second hand)', feed_apple:'🍎 Fed an apple slice (second hand)', lively:'🐾 Just lively (no special action)'}, 'select-bodyuse': {none:'— Object just merges away', tail:'🪭 Becomes a fan tail', head:'🌺 Covers head then deflates + tail', wings:'🦋 Becomes petal wings'}});
+    const oe = (id, o) => Object.assign(OPT_EN[id] = OPT_EN[id] || {}, o);
+    Object.assign(UI_EN, {'#lbl-motif':'5e. Ornament Motif'});
+    oe('select-origin', {fly:'🕊️ Real bird flies out of foliage and lands'});
+    oe('select-hand', {right_thumb_index:'🤏 RIGHT Thumb + Index (No Petting)', left_thumb_index:'🤏 LEFT Thumb + Index (No Petting)'});
+    oe('select-bloom', {peacock_mandala:'🦚 Giant Peacock Mandala from the Back (Waterfall Pattern)', behind_fan:'🌬️ Sudden Bloom from Behind + White Feather Ring'});
+    oe('select-creature', {white_bird:'🕊️ Tiny White Bird (clean plain)', jewel_bird:'💎 Metallic Jewel Bird (emerald + purple)', yellow_bird:'🐤 Crested Yellow Bird', fish_dragon:'🐉 Tiny Water Dragon (orange-red betta fins)'});
+    oe('select-object', {water_petal:'🌊 Red petals drifting in river water (swims up)'});
+    oe('select-base', {white_pure:'🤍 Clean White (elegant)', emerald_purple:'💎 Metallic Emerald + Deep Purple', yellow_mono:'💛 Bright Yellow Monochrome', orange_flame:'🔥 Orange + Blazing Red'});
+    oe('select-palette', {cream_gold:'🤎 Monochrome Cream Gold (elegant)', yellow_cream:'🌼 Pastel Yellow & Cream White', emerald_peacock:'🦚 Emerald, Teal & Metallic Purple', orange_sakura:'🌸 Blazing Orange, Gold Yellow & Sakura'});
+    oe('select-ending', {fullring:'⭕ Melts into a full white feather ring'});
+    oe('select-camera', {pan_right:'🏞️ Pans right to reveal a waterfall background'});
+    oe('select-motif', {none:'— Per style/palette only', sakura_chrys:'🌸 Sakura into stacked chrysanthemum + clouds & vines', rose_pearl:'🌹 Cream roses & peonies + pearls + lace', peacock_eye:'🦚 Eyed peacock feathers + succulent/lotus', leaf_vein:'🍃 Leaf veins & fine net + small chrysanthemums'});
+    function applyI18n() {
+      const setTxt = (el, en) => {
+        if (!el) return;
+        if (el.dataset.idHtml === undefined) el.dataset.idHtml = el.innerHTML;
+        el.innerHTML = lang === 'en' ? en : el.dataset.idHtml;
+      };
+      document.getElementById('input-scenery').placeholder = lang === 'en' ? 'e.g. a house porch with potted plants and tiled floor' : 'cth. teras rumah dengan pot tanaman dan lantai keramik';
+      Object.entries(UI_EN).forEach(([sel, en]) => setTxt(document.querySelector(sel), en));
+      setTxt(document.getElementById('concept-headline').previousElementSibling, 'Active Concept Ready to Generate');
+      Object.entries(OPT_EN).forEach(([selId, map]) => {
+        const s = document.getElementById(selId);
+        Object.entries(map).forEach(([val, en]) => setTxt(s.querySelector('option[value="' + val + '"]'), en));
+      });
+    }
+
+    // Init
+    document.getElementById('brand-title').textContent = getBrand();
+    document.getElementById('brand-subtitle').textContent = `${getSeries()} • Real-POV Hybrid Prompt Engine`;
+    setLanguage('id');
+    selectDurationMode('20_2');
+    renderSavedList();
+  </script>
+</body>
+</html>
