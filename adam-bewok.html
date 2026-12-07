@@ -4,12 +4,80 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adam.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      color: #e8ecff;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b 50%, #0b3a4a);
+      background-attachment: fixed;
+      padding: 48px 20px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 40px; }
+    header h1 {
+      font-size: clamp(2rem, 6vw, 3rem);
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    header p { margin-top: 10px; color: #aab4d8; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 28px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      transition: transform .2s, border-color .2s, background .2s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: #8b9dff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .icon { font-size: 2.4rem; margin-bottom: 14px; }
+    .card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    .card p { font-size: .9rem; color: #aab4d8; line-height: 1.5; }
+    .go { display: inline-block; margin-top: 16px; font-weight: 600; color: #8b9dff; }
+    footer { text-align: center; margin-top: 48px; font-size: .85rem; color: #7c87b0; }
+  </style>
 </head>
 <body>
-  <h1>Daftar Halaman</h1>
-  <ul>
-    <li><a href="game-smart-mp.html">Smart Office Simulator</a></li>
-    <li><a href="fantastic-studio-adam-bewok.html">Fantastic Studio</a></li>
-  </ul>
+  <div class="wrap">
+    <header>
+      <h1>Adam.com</h1>
+      <p>Kumpulan game dan proyek buatan saya</p>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="/adam.com/game-smart-mp.html">
+        <div class="icon">🏢</div>
+        <h2>Smart Office Simulator</h2>
+        <p>Simulasi kantor virtual: misi kerja, uji kompetensi, dan sertifikat digital.</p>
+        <span class="go">Buka →</span>
+      </a>
+
+      <a class="card" href="/adam.com/fantastic-studio-adam-bewok.html">
+        <div class="icon">🎬</div>
+        <h2>Fantastic Studio</h2>
+        <p>Generator prompt untuk membuat video dan cerita.</p>
+        <span class="go">Buka →</span>
+      </a>
+    </div>
+
+    <footer>© 2026 Adam · Dibuat dengan GitHub Pages</footer>
+  </div>
 </body>
 </html>
