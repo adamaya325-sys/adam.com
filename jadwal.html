@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Penyusun Jadwal Pelajaran SMKN 10 Kota Bekasi</title>
+<meta name="claude:search" content="Aplikasi penyusun jadwal pelajaran untuk SMK dengan empat kompetensi keahlian: Teknik Kendaraan Ringan, Teknik Ototronik, Teknik Mekatronika, dan Manajemen Perkantoran. Jadwal disusun otomatis tanpa bentrok guru, bisa dilihat per kelas atau per guru, dan struktur mata pelajaran bisa diubah. Mengikuti pola Kurikulum Merdeka fase E sampai G.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d5dbe1;--btn:#14202b;--btnt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--panel:#18222c;--ink:#e8edf1;--mute:#93a1ae;--line:#2c3945;--btn:#e8edf1;--btnt:#0f161d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--panel:#18222c;--ink:#e8edf1;--mute:#93a1ae;--line:#2c3945;--btn:#e8edf1;--btnt:#0f161d;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;margin:0}
+h1{font-size:28px;line-height:1.1}
+h2{font-size:18px;margin-bottom:10px}
+header{padding:20px 20px 4px;max-width:1200px;margin:auto}
+header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;padding:16px 20px 28px;max-width:1200px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+label{display:block;font-weight:500;margin:10px 0 3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #2877a8;outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}
+.chk input{width:auto}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:6px;padding:9px 14px;background:var(--btn);color:var(--btnt);width:100%;margin-top:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{width:auto;margin:0;background:transparent;color:var(--mute);border:1px solid var(--line)}
+.tabs button.on{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.msg{margin-top:12px;font-size:14px;color:var(--mute)}
+.msg b{color:var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;font-size:13px}
+th{background:var(--bg);font-weight:600;text-align:left}
+td.t{width:150px;color:var(--mute);white-space:nowrap}
+td.t b{display:block;color:var(--ink)}
+td.k{background:color-mix(in srgb,var(--c) 16%,var(--panel));border-left:4px solid var(--c)}
+td.k b{display:block;line-height:1.25}
+td.k small{color:var(--mute)}
+tr.br td{background:var(--bg);color:var(--mute);text-align:center;font-size:12px;padding:2px}
+td.e{height:38px}
+.edt input{padding:3px 6px}
+.edt td:nth-child(2),.edt td:nth-child(3){width:70px}
+.foot{margin-top:12px;font-size:13px;color:var(--mute)}
+.empty{color:var(--mute)}
+.ms{padding:2px 4px;font-size:12px;font-weight:600;background:transparent;border-color:transparent;text-overflow:ellipsis}
+td.e .ms{color:var(--mute);font-weight:400}
+.dd{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:6px 8px}.dd summary{cursor:pointer;font-weight:500}#pk{max-height:180px;overflow:auto;margin-top:6px}
+.pg{margin-top:18px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.gtb td:nth-child(2){width:auto}.gtb td:nth-child(3){width:84px}.gtb .dd{margin:0}.pk2{max-height:170px;overflow:auto;margin-top:6px}.gtb summary{font-weight:400}
+@media print{:root:root:root{--bg:#fff;--panel:#fff;--ink:#000;--mute:#444;--line:#333}header,#side,.tabs,.foot,#v1,#v2,.noprt{display:none!important}main{display:block;padding:0}.card{border:0;padding:0}.pg{break-after:page;margin:0}}
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:13px;color:var(--mute);align-items:center}
+.clr{width:auto;margin:0;background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:500;padding:4px 10px}
+#rb{min-width:0;width:auto}#rb th,#rb td{padding:3px 4px}#rb input{padding:3px 4px;text-align:center;width:52px}
+</style>
+</head>
+<body>
+<header>
+<h1>Penyusun jadwal pelajaran SMK</h1>
+<p>Kurikulum Merdeka, fase E sampai G. Empat kompetensi keahlian, jumlah rombel bisa diatur per tingkat.</p>
+</header>
+<main>
+<section class="card" id="side">
+<h2>Pengaturan</h2>
+<label for="pd">Jumlah JP per hari</label><input id="pd" type="number" min="6" max="12" value="10">
+<label for="dr">Menit per JP</label><input id="dr" type="number" min="30" max="60" value="45">
+<label for="t0">Jam masuk</label><input id="t0" type="time" value="07:00">
+<label for="br">Istirahat setelah JP ke- (pisahkan koma)</label><input id="br" value="4,7">
+<label for="bm">Lama tiap istirahat (menit)</label><input id="bm" type="number" min="5" max="60" value="15">
+<label for="brf">Jumat: istirahat setelah JP ke-</label><input id="brf" value="4,7">
+<label for="bmf">Jumat: lama tiap istirahat (menit)</label><input id="bmf" type="number" min="0" max="60" value="15">
+<details class="dd"><summary id="pks">Kelas yang sedang PKL (0)</summary><div id="pk"></div></details>
+<label>Jumlah rombel per kompetensi</label><table id="rb"></table>
+<button id="go">Susun jadwal</button>
+<button id="ck" class="clr" style="width:100%;margin-top:8px">Periksa bentrok</button>
+<div class="msg" id="msg"></div>
+<div class="msg" id="chk"></div>
+</section>
+<section class="card">
+<div class="tabs"><button id="t1" class="on">Jadwal</button><button id="t4">Data guru</button><button id="t2">Struktur kurikulum</button><button id="t3">Cetak dan unduh</button></div>
+<div id="v1">
+<label for="sel">Lihat jadwal</label><select id="sel"></select>
+<div class="leg" id="leg"></div>
+<div class="wrap" id="grid"></div>
+</div>
+<div id="v4" hidden>
+<p class="msg">Mulai dari sini: isi daftar guru, mapel yang diampu, dan batas JP mengajar per minggu. Lalu tekan Bagi guru otomatis.</p>
+<div class="wrap"><table class="edt gtb"><thead><tr><th>Nama guru</th><th>Mapel yang diampu</th><th>Maks JP</th><th>Terpakai</th><th></th></tr></thead><tbody id="gt"></tbody></table></div>
+<button id="ga" class="clr" style="margin-top:10px">Tambah guru</button>
+<label for="gtx">Tempel banyak guru sekaligus (satu baris per guru: Nama | Mapel 1, Mapel 2 | Maks JP)</label>
+<textarea id="gtx" rows="4" placeholder="Budi Santoso | Matematika | 24"></textarea>
+<button id="gi" class="clr" style="margin-top:8px">Tambah dari daftar</button>
+<button id="gb">Bagi guru otomatis</button>
+<div class="msg" id="gmsg"></div><datalist id="gl"></datalist>
+</div>
+<div id="v2" hidden>
+<label for="cs">Rombel</label><select id="cs"></select>
+<div class="wrap"><table class="edt"><thead><tr><th>Mata pelajaran</th><th>JP per minggu</th><th>Blok (JP berurutan)</th><th>Guru</th></tr></thead><tbody id="ed"></tbody></table></div>
+<p class="msg" id="tot"></p>
+</div>
+<div id="v3" hidden><div class="noprt"><label for="pm">Tampilkan</label><select id="pm"><option value="g">Jadwal semua guru</option><option value="k">Jadwal semua kelas</option></select><button id="dl" class="clr" style="margin-top:10px">Unduh file HTML</button><button id="dx" class="clr" style="margin:10px 0 0 8px">Unduh Excel</button></div><div id="pr"></div></div>
+<p class="foot">Di tampilan kelas, setiap jam bisa diganti manual lewat dropdown, dan bentrok guru akan ditolak. Tombol Susun jadwal menimpa semua perubahan manual. Angka JP dan nama mata pelajaran adalah contoh. Sesuaikan dengan dokumen KSP sekolah di tab struktur kurikulum, lalu susun ulang jadwalnya. Untuk mencetak atau menyimpan PDF, buka tab Cetak dan unduh, lalu pakai Export → PDF pada halaman artefak.</p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script>
+const D=["Senin","Selasa","Rabu","Kamis","Jumat"],GR=["X","XI","XII"];
+const COM=[["Pendidikan Agama",3,3,"Guru Agama"],["Pendidikan Pancasila",2,2,"Guru PPKn"],["Bahasa Indonesia",4,2,"Guru B. Indonesia"],["Matematika",4,2,"Guru Matematika"],["Bahasa Inggris",3,3,"Guru B. Inggris"],["PJOK",2,2,"Guru PJOK"],["Sejarah",2,2,"Guru Sejarah"],["Informatika",2,2,"Guru Informatika"],["Projek Kreatif dan Kewirausahaan",2,2,"Guru PKK"]];
+const J=[
+{k:"TKR",n:"Teknik Kendaraan Ringan",c:"#d9532b",m:[["Dasar Teknik Otomotif",6,3,"Guru Dasar Otomotif"],["Pemeliharaan Mesin",8,4,"Guru Mesin"],["Pemeliharaan Sasis dan Kelistrikan",6,3,"Guru Sasis"]]},
+{k:"OTO",n:"Teknik Ototronik",c:"#2877a8",m:[["Dasar Elektronika Otomotif",6,3,"Guru Dasar Ototronik"],["Kelistrikan dan Elektronik Kendaraan",8,4,"Guru Elektronik Kendaraan"],["Sistem Kendali Kendaraan",6,3,"Guru Sistem Kendali"]]},
+{k:"MEK",n:"Teknik Mekatronika",c:"#7b4fa3",m:[["Dasar Mekatronika",6,3,"Guru Dasar Mekatronika"],["Pneumatik dan Hidrolik",8,4,"Guru Pneumatik"],["Sistem Kendali PLC",6,3,"Guru PLC"]]},
+{k:"MP",n:"Manajemen Perkantoran",c:"#2f8f5e",m:[["Dasar Manajemen Perkantoran",6,3,"Guru Dasar MP"],["Kearsipan dan Administrasi",8,4,"Guru Kearsipan"],["Otomatisasi Perkantoran",6,3,"Guru Otomatisasi"]]}];
+const C=[],CNT={};J.forEach(j=>GR.forEach(g=>CNT[j.k+g]=2));
+function sync(){const old=C.slice();C.length=0;GR.forEach(g=>{let gi=0;J.forEach(j=>{for(let r=1;r<=CNT[j.k+g];r++){const id=g+" "+j.k+" "+r;let c=old.find(o=>o.id===id);if(!c){const t=old.find(o=>o.g===g&&o.j===j);const m=[...COM.map(([n,jp,b,u])=>({n,jp,b,g:u+" "+g+"-"+(Math.floor(gi/4)+1)})),...j.m.map(([n,jp,b,u])=>({n,jp,b,g:u+" ("+g+")"}))];if(t)m.forEach((x,i)=>{x.jp=t.m[i].jp;x.b=t.m[i].b});c={id,g,j,m}}gi++;C.push(c)}})})}
+sync();
+const $=i=>document.getElementById(i);
+let R=null,stale=false;
+const cfg=()=>{const P=Math.min(12,Math.max(6,+$("pd").value||10));return{P,dur:+$("dr").value||45,bm:+$("bm").value||15,brF:$("brf").value.split(",").map(Number).filter(Boolean),bmF:+$("bmf").value||15,br:$("br").value.split(",").map(Number).filter(Boolean),t0:($("t0").value||"07:00").split(":").map(Number)}};
+const sid=(x,br)=>br.filter(b=>b<=x).length;
+function gen(){const cf0=cfg(),{P,br}=cf0,bd=[0,1,2,3,4].map(d=>ck(cf0,d).br);const act=C.filter(c=>!PKL.has(c.id));let best=null;
+for(let t=0;t<200;t++){const s={},tt={};act.forEach(c=>s[c.id]=Array(5*P).fill(null));
+const free=(a,d,x,l)=>{for(let i=0;i<l;i++)if(a[d*P+x+i])return false;return true};
+const L=[];act.forEach(c=>c.m.forEach((m,mi)=>{let r=m.jp;while(r>0){const l=Math.min(m.b||r,r);L.push({c,m,l,mi});r-=l}}));
+L.sort(()=>Math.random()-.5);L.sort((a,b)=>b.l-a.l);const bad=[];
+L.forEach(o=>{const a=s[o.c.id];const ta=tt[o.m.g]=tt[o.m.g]||Array(5*P).fill(null);let pick=null,sc=1e9;
+for(let pass=0;pass<2&&!pick;pass++)for(let d=0;d<5;d++){
+if(pass==0&&a.slice(d*P,d*P+P).some(x=>x&&x.mi===o.mi))continue;
+const load=a.slice(d*P,d*P+P).filter(Boolean).length;
+for(let x=0;x+o.l<=P;x++){if(sid(x,bd[d])!==sid(x+o.l-1,bd[d])||!free(a,d,x,o.l)||!free(ta,d,x,o.l))continue;const v=load+Math.random()*2.5;if(v<sc){sc=v;pick=[d,x]}}}
+if(!pick){bad.push(o);return}
+for(let i=0;i<o.l;i++){a[pick[0]*P+pick[1]+i]={n:o.m.n,g:o.m.g,mi:o.mi};ta[pick[0]*P+pick[1]+i]=o.c.id+"|"+o.m.n}});
+if(!best||bad.length<best.bad.length)best={s,tt,bad,n:L.length};if(!bad.length)break}
+return best}
+function opts(){const v=$("sel").value;let h='<optgroup label="Kelas">'+C.filter(c=>R.s[c.id]).map(c=>`<option value="c:${c.id}">${c.id} - ${c.j.n}</option>`).join("")+'</optgroup><optgroup label="Guru">'+Object.keys(R.tt).filter(g=>R.tt[g].some(Boolean)).sort().map(g=>`<option value="t:${g}">${g} (${R.tt[g].filter(Boolean).length} JP)</option>`).join("")+"</optgroup>";
+$("sel").innerHTML=h;if([...$("sel").options].some(o=>o.value===v))$("sel").value=v}
+const ck=(cf,d)=>d===4?{br:cf.brF,bm:cf.bmF}:{br:cf.br,bm:cf.bm};
+const mm=(x,cf,d=0)=>{const c=ck(cf,d);return cf.t0[0]*60+cf.t0[1]+x*cf.dur+c.br.filter(b=>b<=x).length*c.bm};
+const fdiff=cf=>cf.brF.join()!==cf.br.join()||cf.bmF!==cf.bm;
+const tl=(x,cf)=>{const f=fdiff(cf);const one=(d,p)=>{const c=ck(cf,d),s=mm(x,cf,d),o=[p+hm(s)+'\u2013'+hm(s+cf.dur)];if(c.br.includes(x+1)&&x+1<cf.P)o.push(p+'Istirahat '+hm(s+cf.dur)+'\u2013'+hm(s+cf.dur+c.bm));return o};return f?[...one(0,'Sen\u2013Kam '),...one(4,'Jum ')]:one(0,'')};
+const pl=cf=>{const e=d=>hm(mm(cf.P-1,cf,d)+cf.dur);return fdiff(cf)?'Jam pulang Sen\u2013Kam '+e(0)+', Jum '+e(4):'Jam pulang '+e(0)};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function tm(P,x,cf){const m=mm(x,cf);return hm(m)+'\u2013'+hm(m+cf.dur)}
+const brl=(x,cf)=>{const s=mm(x,cf)+cf.dur;return 'Istirahat '+hm(s)+'\u2013'+hm(s+cf.bm)};
+const pul=cf=>`<tr class='br'><td colspan='6'><b>${pl(cf)}</b></td></tr>`;
+function draw(){const cf=cfg(),P=cf.P;if(!R)return;const[ty,id]=[$("sel").value[0],$("sel").value.slice(2)];const isC=ty==="c";const arr=isC?R.s[id]:R.tt[id];if(!arr){$("grid").innerHTML='<p class="empty">Pilih kelas atau guru.</p>';return}
+const key=x=>isC?x.n:x,col=x=>isC?C.find(c=>c.id===id).j.c:C.find(c=>c.id===x.split("|")[0]).j.c;
+const skip={};let h="<table><thead><tr><th></th>"+D.map(d=>`<th>${d}</th>`).join("")+"</tr></thead><tbody>";
+for(let x=0;x<P;x++){h+=`<tr><td class="t"><b>JP ${x+1}</b>${tl(x,cf).join("<br>")}</td>`;
+for(let d=0;d<5;d++){if(isC){const it=arr[d*P+x],c=C.find(q=>q.id===id);h+=`<td class="${it?"k":"e"}"${it?` style="--c:${c.j.c}"`:""}><select class="ms" data-i="${d*P+x}" aria-label="${D[d]} JP ${x+1}"><option value="">-</option>${c.m.map((m,i)=>`<option value="${i}"${it&&it.mi===i?" selected":""}>${m.n}</option>`).join("")}</select>${it?`<small>${it.g}</small>`:""}</td>`;continue}if(skip[d+"_"+x])continue;const it=arr[d*P+x];if(!it){h+='<td class="e"></td>';continue}
+let r=1;while(x+r<P&&sid(x+r,ck(cf,d).br)===sid(x,ck(cf,d).br)&&arr[d*P+x+r]&&key(arr[d*P+x+r])===key(it)){skip[d+"_"+(x+r)]=1;r++}
+const body=isC?`<b>${it.n}</b><small>${it.g}</small>`:`<b>${it.split("|")[0]}</b><small>${it.split("|")[1]}</small>`;
+h+=`<td class="k" rowspan="${r}" style="--c:${col(it)}">${body}</td>`}
+h+="</tr>";}
+$("grid").innerHTML=h+pul(cf)+"</tbody></table>"+(isC?sum(id,arr):'<div class="sum"><button class="clr dl1">Unduh jadwal guru ini</button></div>')}
+function sum(id,a){const c=C.find(q=>q.id===id);return `<div class="sum">${c.m.map((m,i)=>{const p=a.filter(x=>x&&x.mi===i).length;return `<span${p!==m.jp?' style="color:#c0392b"':""}>${m.n} ${p}/${m.jp}</span>`}).join("")}<button class="clr">Kosongkan jadwal kelas ini</button></div>`}
+$("grid").addEventListener("change",e=>{const t=e.target;if(!t.classList.contains("ms"))return;const id=$("sel").value.slice(2),c=C.find(q=>q.id===id),a=R.s[id],i=+t.dataset.i,old=a[i];
+if(t.value!==""){const m=c.m[+t.value],ta=R.tt[m.g]=R.tt[m.g]||Array(a.length).fill(null);if(ta[i]&&ta[i].split("|")[0]!==id){$("msg").innerHTML=`<b>Bentrok:</b> ${m.g} sudah mengajar ${ta[i].split("|")[0]} pada jam itu.`;draw();return}}
+if(old&&R.tt[old.g])R.tt[old.g][i]=null;
+if(t.value==="")a[i]=null;else{const m=c.m[+t.value];a[i]={n:m.n,g:m.g,mi:+t.value};R.tt[m.g][i]=id+"|"+m.n}
+opts();draw()});
+$("grid").addEventListener("click",e=>{if(!e.target.classList.contains("clr"))return;const id=$("sel").value.slice(2),a=R.s[id];a.forEach((x,i)=>{if(x&&R.tt[x.g])R.tt[x.g][i]=null;a[i]=null});opts();draw()});
+function run(){const cf=cfg();$("pd").value=cf.P;R=gen();stale=false;opts();draw();const ok=R.n-R.bad.length;
+$("msg").innerHTML=`<b>${ok} dari ${R.n} blok pelajaran</b> sudah terjadwal. Bentrok guru: <b>0</b>.`+(R.bad.length?`<br>Belum muat: ${R.bad.map(o=>o.c.id+" "+o.m.n).join(", ")}. Tekan Susun jadwal lagi atau kurangi JP.`:"")}
+function ed(){const c=C.find(x=>x.id===$("cs").value);$("ed").innerHTML=c.m.map((m,i)=>`<tr><td>${m.n}</td><td><input type="number" min="0" max="12" value="${m.jp}" data-i="${i}" data-f="jp"></td><td><input type="number" min="1" max="6" value="${m.b}" data-i="${i}" data-f="b"></td><td><input value="${m.g}" list="gl" data-i="${i}" data-f="g"></td></tr>`).join("");tot()}
+function tot(){const c=C.find(x=>x.id===$("cs").value),t=c.m.reduce((a,m)=>a+m.jp,0);$("tot").textContent=`Total ${t} JP per minggu dari ${cfg().P*5} slot tersedia.`+(stale?" Perubahan belum diterapkan: tekan Susun jadwal.":"")}
+$("ed").addEventListener("change",e=>{const t=e.target,c=C.find(x=>x.id===$("cs").value),m=c.m[+t.dataset.i];m[t.dataset.f]=t.dataset.f==="g"?(t.value.trim()||m.g):Math.max(0,+t.value||0);stale=true;tot()});
+const PKL=new Set();
+function fillCs(){const v=$("cs").value;$("cs").innerHTML=C.map(c=>`<option>${c.id}</option>`).join("");if(C.some(c=>c.id===v))$("cs").value=v;$("pk").innerHTML=C.map(c=>`<label class='chk'><input type='checkbox' data-id='${c.id}'${PKL.has(c.id)?' checked':''}> ${c.id}</label>`).join('');$("pks").textContent='Kelas yang sedang PKL ('+C.filter(c=>PKL.has(c.id)).length+')'}
+$("pk").onchange=e=>{const t=e.target;t.checked?PKL.add(t.dataset.id):PKL.delete(t.dataset.id);fillCs();run();if(!$("v2").hidden&&C.length)ed()};
+$("rb").innerHTML="<tr><th></th>"+GR.map(g=>`<th>${g}</th>`).join("")+"</tr>"+J.map(j=>`<tr><th>${j.k}</th>`+GR.map(g=>`<td><input type="number" min="0" max="6" value="${CNT[j.k+g]}" data-k="${j.k+g}"></td>`).join("")+"</tr>").join("");
+$("rb").onchange=e=>{const t=e.target;CNT[t.dataset.k]=Math.min(6,Math.max(0,+t.value||0));t.value=CNT[t.dataset.k];sync();fillCs();run();if(!$("v2").hidden&&C.length)ed()};
+fillCs();$("cs").onchange=ed;
+$("leg").innerHTML=J.map(j=>`<span><i style="background:${j.c}"></i>${j.n}</span>`).join("");
+$("sel").onchange=draw;$("go").onclick=run;
+const TB=[["t1","v1"],["t2","v2"],["t3","v3"],["t4","v4"]];TB.forEach(([t,v])=>$(t).onclick=()=>{TB.forEach(([a,b])=>{$(a).classList.toggle("on",a===t);$(b).hidden=b!==v});if(t==="t2"&&C.length)ed();if(t==="t3"&&R)pr();if(t==="t4")gd()});
+const esc=s=>String(s).replace(/[&<>']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;'}[c]));
+function tbl(a,isC,id){const cf=cfg(),P=cf.P,sk={},key=x=>isC?x.n:x;let h='<table><thead><tr><th></th>'+D.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>';
+for(let x=0;x<P;x++){h+=`<tr><td class='t'><b>JP ${x+1}</b>${tl(x,cf).join('<br>')}</td>`;
+for(let d=0;d<5;d++){if(sk[d+'_'+x])continue;const it=a[d*P+x];if(!it){h+="<td class='e'></td>";continue}let r=1;while(x+r<P&&sid(x+r,ck(cf,d).br)===sid(x,ck(cf,d).br)&&a[d*P+x+r]&&key(a[d*P+x+r])===key(it)){sk[d+'_'+(x+r)]=1;r++}
+const k=isC?id:it.split('|')[0];h+=`<td class='k' rowspan='${r}' style='--c:${C.find(c=>c.id===k).j.c}'>`+(isC?`<b>${esc(it.n)}</b><small>${esc(it.g)}</small>`:`<b>${esc(k)}</b><small>${esc(it.split('|')[1])}</small>`)+'</td>'}
+h+='</tr>';}return h+pul(cf)+'</tbody></table>'}
+function pr(){let h='';if($('pm').value==='g')Object.keys(R.tt).filter(g=>R.tt[g].some(Boolean)).sort().forEach(g=>h+=`<section class='pg'><h2>Jadwal mengajar: ${esc(g)}</h2>${tbl(R.tt[g],false)}</section>`);else C.filter(c=>R.s[c.id]).forEach(c=>h+=`<section class='pg'><h2>Jadwal kelas ${c.id} - ${c.j.n}</h2>${tbl(R.s[c.id],true,c.id)}</section>`);$('pr').innerHTML=h}
+const DS='body{font:14px Arial,sans-serif;margin:16px}h2{margin:0 0 8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:4px 6px;vertical-align:top;font-size:12px}th{background:#eee;text-align:left}td.t{width:150px;white-space:nowrap}td.t b{display:block}td.k{border-left:4px solid var(--c);background:#f3f6f9}td.k b{display:block}td.k small{color:#555}tr.br td{background:#eee;text-align:center;font-size:11px}.pg{break-after:page;margin-bottom:24px}';
+async function dl(name,body){const d=await claude.use('downloads');if(!d){$('msg').textContent='Unduhan tidak tersedia di tampilan ini. Gunakan Export → PDF.';return}try{await d.save({filename:name,data:`<!DOCTYPE html><html lang='id'><meta charset='utf-8'><title>${name}</title><style>${DS}</style><body>${body}</body></html>`})}catch(e){if(!e||e.code!=='declined')$('msg').textContent='File gagal disimpan ('+(e&&e.code||'error')+').'}}
+$('grid').addEventListener('click',e=>{if(!e.target.classList.contains('dl1'))return;const g=$('sel').value.slice(2);dl('Jadwal-'+g.replace(/[^\w-]+/g,'_')+'.html',`<h2>Jadwal mengajar: ${esc(g)}</h2>`+tbl(R.tt[g],false))});
+$('pm').onchange=()=>R&&pr();$('dl').onclick=()=>{if(R){pr();dl($('pm').value==='g'?'Jadwal-semua-guru.html':'Jadwal-semua-kelas.html',$('pr').innerHTML)}};
+function check(){const c0=cfg(),{P}=c0,gm={},out=[];
+Object.keys(R.s).forEach(id=>{const c=C.find(q=>q.id===id),a=R.s[id];a.forEach((it,i)=>{if(it)(gm[it.g+'\u0001'+i]=gm[it.g+'\u0001'+i]||[]).push(id)});
+c.m.forEach((m,mi)=>{const p=a.filter(x=>x&&x.mi===mi).length;if(p!==m.jp)out.push(`${id}: ${m.n} terpasang ${p} dari ${m.jp} JP`)});
+for(let i=0;i<a.length-1;i++){const u=a[i],v=a[i+1];if(u&&v&&u.mi===v.mi&&i%P+1<P&&sid(i%P,ck(c0,Math.floor(i/P)).br)!==sid(i%P+1,ck(c0,Math.floor(i/P)).br))out.push(`${id}: ${u.n} melewati istirahat (${D[Math.floor(i/P)]})`)}});
+G.forEach(g=>{const l=gload(g.n);if(l>g.x)out.push(`${g.n}: beban ${l} JP, melebihi batas ${g.x} JP`)});const nb=C.reduce((a,c)=>a+(R.s[c.id]?c.m.filter(m=>m.g.startsWith('(belum ada guru)')).length:0),0);if(nb)out.push(`${nb} mapel belum punya guru`);
+const cf=Object.keys(gm).filter(k=>gm[k].length>1).map(k=>{const[g,i]=k.split('\u0001');return `${g} bentrok di ${gm[k].join(' dan ')} (${D[Math.floor(i/P)]} JP ${i%P+1})`});
+const ul=l=>'<ul>'+l.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+$('chk').innerHTML=`<b>${cf.length?'Ada '+cf.length+' bentrok guru:':'Tidak ada bentrok guru.'}</b>`+(cf.length?ul(cf):'')+(out.length?`<br><b>${out.length} hal perlu dicek:</b>`+ul(out.slice(0,12))+(out.length>12?`<p>dan ${out.length-12} lainnya</p>`:''):'<br>JP semua mapel sesuai target.')}
+$('ck').onclick=()=>{if(R)check()};
+function aoa(a,isC,title){const cf=cfg(),P=cf.P,r=[[title],[],['JP','Waktu',...D]];for(let x=0;x<P;x++){r.push([x+1,tl(x,cf).join('\n'),...D.map((_,d)=>{const it=a[d*P+x];if(!it)return '';if(isC)return it.n+' ('+it.g+')';const[k,n]=it.split('|');return k+' - '+n})]);}r.push(['','',pl(cf)]);return r}
+const bd={style:'thin',color:{rgb:'000000'}},BR={top:bd,bottom:bd,left:bd,right:bd};
+const sty=(ws,r0,nr,nc)=>{for(let r=r0;r<r0+nr;r++)for(let c=0;c<nc;c++){const k=XLSX.utils.encode_cell({r,c});if(!ws[k])ws[k]={t:'s',v:''};ws[k].s={border:BR,alignment:{wrapText:true,vertical:'top'},...(r===r0?{font:{bold:true},fill:{fgColor:{rgb:'E5E7EB'}}}:{})}}};
+async function xl(){if(!R)return;const d=await claude.use('downloads');if(!d||!window.XLSX){$('msg').textContent='Unduhan Excel tidak tersedia di tampilan ini.';return}
+const wb=XLSX.utils.book_new(),used=new Set(),g=$('pm').value==='g';
+const add=(name,rows,r0=2,nc=7,w=[5,24,32,32,32,32,32])=>{const b=name.replace(/[\[\]:*?\/\\]/g,'-').slice(0,26);let n=b,i=2;while(used.has(n.toLowerCase()))n=b+'-'+i++;used.add(n.toLowerCase());const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));sty(ws,r0,rows.length-r0,nc);if(r0===2)ws.A1.s={font:{bold:true,sz:13}};XLSX.utils.book_append_sheet(wb,ws,n)};
+if(g){const ks=Object.keys(R.tt).filter(k=>R.tt[k].some(Boolean)).sort();add('Ringkasan',[['Guru','Total JP per minggu'],...ks.map(k=>[k,R.tt[k].filter(Boolean).length])],0,2,[34,20]);ks.forEach(k=>add(k,aoa(R.tt[k],false,'Jadwal mengajar: '+k)))}
+else C.filter(c=>R.s[c.id]).forEach(c=>add(c.id,aoa(R.s[c.id],true,'Jadwal kelas '+c.id+' - '+c.j.n)));
+try{await d.save({filename:g?'Jadwal-guru.xlsx':'Jadwal-kelas.xlsx',data:new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))})}catch(e){if(!e||e.code!=='declined')$('msg').textContent='File Excel gagal disimpan ('+(e&&e.code||'error')+').'}}
+const G=[];
+const mapelList=()=>[...new Set(C.flatMap(c=>c.m.map(m=>m.n)))];
+const gload=n=>C.reduce((a,c)=>a+c.m.filter(m=>m.g===n).reduce((s,m)=>s+m.jp,0),0);
+function gd(){const ml=mapelList();$('gl').innerHTML=G.map(g=>`<option value='${esc(g.n)}'>`).join('');
+$('gt').innerHTML=G.map((g,i)=>{const l=gload(g.n);return `<tr><td><input data-i='${i}' data-f='n' value='${esc(g.n)}'></td><td><details class='dd'><summary>${g.m.length?esc(g.m.join(', ')):'Pilih mapel'}</summary><div class='pk2'>${ml.map(n=>`<label class='chk'><input type='checkbox' data-i='${i}' data-f='m' data-v='${esc(n)}'${g.m.includes(n)?' checked':''}> ${esc(n)}</label>`).join('')}</div></details></td><td><input type='number' min='0' max='60' data-i='${i}' data-f='x' value='${g.x}'></td><td${l>g.x?" style='color:#c0392b'":''}>${l} / ${g.x}</td><td><button class='clr' data-del='${i}'>Hapus</button></td></tr>`}).join('')}
+$('gt').addEventListener('change',e=>{const t=e.target,g=G[+t.dataset.i];if(!g)return;const f=t.dataset.f;
+if(f==='n'){const o=g.n,v=t.value.trim()||o;C.forEach(c=>c.m.forEach(m=>{if(m.g===o)m.g=v}));g.n=v;gd()}
+else if(f==='x'){g.x=Math.max(0,+t.value||0);gd()}
+else if(f==='m'){const v=t.dataset.v;g.m=t.checked?[...g.m,v]:g.m.filter(x=>x!==v);t.closest('details').querySelector('summary').textContent=g.m.length?g.m.join(', '):'Pilih mapel'}});
+$('gt').addEventListener('click',e=>{const i=e.target.dataset.del;if(i===undefined)return;G.splice(+i,1);gd()});
+$('ga').onclick=()=>{G.push({n:'Guru '+(G.length+1),m:[],x:24});gd()};
+$('gi').onclick=()=>{const ml=mapelList(),bad=[];$('gtx').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const[p,q,r]=l.split('|').map(s=>s.trim());if(!p)return;const ms=(q||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const f=ml.find(n=>n.toLowerCase()===s.toLowerCase());if(!f)bad.push(s);return f}).filter(Boolean);G.push({n:p,m:ms,x:+r||24})});$('gtx').value='';gd();$('gmsg').textContent=bad.length?'Mapel tidak dikenali: '+[...new Set(bad)].join(', ')+'. Tulis persis seperti di Struktur kurikulum.':''};
+$('gb').onclick=()=>{if(!G.length){$('gmsg').textContent='Isi daftar guru dulu.';return}const ld={};G.forEach(g=>ld[g.n]=0);let ok=0,no=[];
+mapelList().forEach(n=>C.forEach(c=>{if(PKL.has(c.id))return;c.m.forEach(m=>{if(m.n!==n||!m.jp)return;const g=G.find(g=>g.m.includes(n)&&ld[g.n]+m.jp<=g.x);if(g){m.g=g.n;ld[g.n]+=m.jp;ok++}else{m.g='(belum ada guru) '+n+' '+c.id;no.push(n)}})}));
+run();gd();if(!$('v2').hidden)ed();$('gmsg').textContent=ok+' mapel rombel sudah diberi guru.'+(no.length?' '+no.length+' belum dapat guru karena JP guru penuh atau tidak ada yang mengampu: '+[...new Set(no)].join(', ')+'.':'')};
+$('dx').onclick=xl;
+run();
+</script>
+</body>
+</html>
