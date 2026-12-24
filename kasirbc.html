@@ -266,7 +266,7 @@
                 <aside class="w-full lg:w-[360px] bg-white border-t lg:border-t-0 lg:border-l border-gray-200 flex flex-col lg:h-[calc(100vh-65px)] lg:sticky lg:top-[65px]">
                     <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                         <div>
-                            <h2 class="font-extrabold text-gray-900 text-sm flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-brand"></i> Pesanan</h2>
+                            <h2 class="font-extrabold text-gray-900 text-sm flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-brand"></i> pembelian</h2>
                             <p id="cart-tx-no" class="text-[11px] text-gray-500 mt-0.5">Transaksi #0001 • 0 item</p>
                         </div>
                         <button onclick="clearCart()" class="text-xs font-bold text-rose-600 hover:underline">Kosongkan</button>
@@ -829,7 +829,7 @@
 
             const titles = {
                 dashboard: ['Dashboard', 'Ringkasan penjualan lunas & kasbon hari ini.'],
-                kasir: ['Kasir Toko', 'Pilih produk untuk membuat pesanan baru.'],
+                kasir: ['Kasir Toko', 'Pilih produk untuk membuat pembelian baru.'],
                 stok: ['Manajemen Stok & Produk', 'Tambah, ubah, atau hapus daftar produk dan kategori.'],
                 kasbon: ['Laporan Transaksi & Kasbon', 'Pisahkan Hutang, Lunas Tunai (Brankas), dan Lunas QRIS (Rekening).']
             };
@@ -879,11 +879,29 @@
 
         function catIcon(cat) {
             const c = String(cat).toLowerCase();
-            if (c.includes('makan')) return 'fa-utensils';
-            if (c.includes('minum')) return 'fa-mug-hot';
-            if (c.includes('snack')) return 'fa-cookie-bite';
-            if (c.includes('atk')) return 'fa-pen-ruler';
+            if (c.includes('es krim') || c.includes('eskrim') || c.includes('ice')) return 'fa-ice-cream';
+            if (c.includes('makan') || c.includes('roti')) return 'fa-utensils';
+            if (c.includes('minum') || c.includes('teh') || c.includes('susu') || c.includes('air')) return 'fa-bottle-water';
+            if (c.includes('snack') || c.includes('jajan') || c.includes('kue')) return 'fa-cookie-bite';
+            if (c.includes('sembako') || c.includes('pokok') || c.includes('beras') || c.includes('minyak')) return 'fa-wheat-awn';
+            if (c.includes('plastik') || c.includes('gelas') || c.includes('cup')) return 'fa-glass-water';
+            if (c.includes('atk') || c.includes('tulis') || c.includes('buku') || c.includes('pulpen')) return 'fa-pen-ruler';
             return 'fa-tag';
+        }
+
+        function prodIcon(name, category) {
+            const n = String(name || '').toLowerCase();
+            if (n.includes('es krim') || n.includes('eskrim') || n.includes('ice')) return 'fa-ice-cream';
+            if (n.includes('pulpen') || n.includes('pena') || n.includes('pensil') || n.includes('spidol')) return 'fa-pen';
+            if (n.includes('penggaris') || n.includes('mistar')) return 'fa-ruler';
+            if (n.includes('buku') || n.includes('kertas') || n.includes('tulis')) return 'fa-book';
+            if (n.includes('teh') || n.includes('susu') || n.includes('air') || n.includes('mineral') || n.includes('botol') || n.includes('kotak')) return 'fa-bottle-water';
+            if (n.includes('gelas') || n.includes('plastik') || n.includes('cup')) return 'fa-glass-water';
+            if (n.includes('minyak')) return 'fa-bottle-droplet';
+            if (n.includes('beras') || n.includes('gula') || n.includes('tepung') || n.includes('sembako')) return 'fa-wheat-awn';
+            if (n.includes('roti') || n.includes('mie') || n.includes('nasi') || n.includes('goreng')) return 'fa-utensils';
+            if (n.includes('snack') || n.includes('risol') || n.includes('biskuit') || n.includes('keripik')) return 'fa-cookie-bite';
+            return catIcon(category);
         }
 
         function renderKasirCategories() {
@@ -906,7 +924,7 @@
             const q = (document.getElementById('kasir-search').value || '').toLowerCase();
             const filtered = products.filter(p =>
                 (activeCategory === 'Semua' || p.category === activeCategory) &&
-                p.name.toLowerCase().includes(q)
+                (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
             );
             document.getElementById('kasir-grid-title').textContent = activeCategory === 'Semua' ? 'Semua produk' : activeCategory;
             document.getElementById('kasir-grid-count').textContent = `${filtered.length} produk`;
@@ -921,7 +939,7 @@
                 return `
                     <div onclick="${habis ? '' : `addToCart('${p.id}')`}" class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition p-3 flex flex-col justify-between ${habis ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
                         <div class="relative bg-[#fef7e6] rounded-xl h-24 flex items-center justify-center mb-3">
-                            <i class="fa-solid fa-box text-3xl text-amber-600/80"></i>
+                            <i class="fa-solid ${prodIcon(p.name, p.category)} text-3xl text-amber-600/80"></i>
                             <span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${habis ? 'bg-rose-100 text-rose-700' : 'bg-white text-gray-700 shadow-sm'}">${habis ? 'Habis' : `Sisa ${p.stock}`}</span>
                         </div>
                         <div>
@@ -1110,7 +1128,7 @@
                     <tr class="hover:bg-gray-50/70">
                         <td class="py-3 px-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-[#fef7e6] flex items-center justify-center text-amber-600 shrink-0"><i class="fa-solid fa-box"></i></div>
+                                <div class="w-9 h-9 rounded-xl bg-[#fef7e6] flex items-center justify-center text-amber-600 shrink-0"><i class="fa-solid ${prodIcon(p.name, p.category)}"></i></div>
                                 <span class="font-bold text-gray-800">${p.name}</span>
                             </div>
                         </td>
